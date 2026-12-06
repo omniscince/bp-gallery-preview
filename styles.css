@@ -243,7 +243,8 @@ h1, h2, h3 { font-weight: 500; }
 .rail { --rail-pad: clamp(6px, 1.4vw, 24px); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 var(--rail-pad); overscroll-behavior-x: contain; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
 .rail:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-.rail__row { --gap: clamp(20px, 2.4vw, 40px); display: flex; justify-content: center; align-items: stretch; gap: var(--gap); width: max-content; min-width: 100%; padding: 18px var(--rail-pad) 16px; }
+/* overflow-x: clip keeps the light wash over the last card from making the rail longer: the end of the scroll stops on whole cards */
+.rail__row { --gap: clamp(20px, 2.4vw, 40px); overflow-x: clip; display: flex; justify-content: center; align-items: stretch; gap: var(--gap); width: max-content; min-width: 100%; padding: 18px var(--rail-pad) 16px; }
 .rail-btn { position: absolute; top: calc(18px + var(--w, 200px) / 2); z-index: 3; margin-top: -22px; }
 .rail-btn:disabled { opacity: 0.35; }
 .rail-btn--prev { left: -24px; }
