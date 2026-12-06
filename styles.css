@@ -518,8 +518,6 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
 .social { display: flex; gap: 10px; margin-top: 14px; }
 .social__btn { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(236, 235, 232, 0.35); }
 .social__btn:hover { background: rgba(236, 235, 232, 0.1); }
-.social__btn--off { opacity: 0.55; cursor: default; }
-.social__btn--off:hover { background: none; }
 .social__btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 .site-footer__base { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(236, 235, 232, 0.16); font-size: 13px; color: rgba(236, 235, 232, 0.75); }
 .currency select { min-height: 36px; padding: 0 10px; background: transparent; border: 1px solid rgba(236, 235, 232, 0.35); color: #ECEBE8; font-size: 13px; }
@@ -669,7 +667,11 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
   /* The Gallery: head, plan and halls stack at their own height, nothing is squeezed on top of anything */
   .gallery-split { flex: none; display: flex; flex-direction: column; gap: 22px; padding-top: 6px; }
   .gallery-split__map { display: block; }
-  .gallery-split__map .gmap { --room-min: 66px; }
+  /* phones: the plan alone leads into the halls, the carousel would push the page past one screen */
+  .gallery-split__halls { display: none; }
+  /* the plan alone fills the wall: rooms grow with the screen, the plan sits in the middle */
+  .gallery-split { flex: 1 1 auto; justify-content: center; }
+  .gallery-split__map .gmap { --room-min: clamp(66px, calc((100svh - 400px) / 3.4), 118px); margin-top: 0; }
   .gallery-page .head__tag p { font-size: 16px; }
 
   /* exhibit: compact nav, smaller mat, price and button come up fast */

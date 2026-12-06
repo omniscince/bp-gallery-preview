@@ -826,7 +826,7 @@
     ['How should I care for my jewelry?', ['Avoid prolonged exposure to water, perfumes, cosmetics, chemicals, excessive moisture, and friction.', 'Store your jewelry separately in a clean, dry place.', 'For detailed recommendations, please visit our ' + lnk('info.html?p=care', 'Jewelry Care Guide') + '.']],
     ['What currency are your prices displayed in?', ['Our store’s default currency is Canadian dollars (CAD). Other currencies may be available depending on your location and selected currency settings.']],
     ['How can I contact you?', ['You can reach us through our ' + lnk('info.html?p=contact', 'Contact') + ' page, website chat, email, or official social media accounts.',
-      '<ul class="faq__contacts"><li>Email: ' + lnk('mailto:beadspoetry@gmail.com', 'beadspoetry@gmail.com') + '</li><li>Instagram: ' + lnk('https://www.instagram.com/beadspoetry.boutique/', '@beadspoetry.boutique') + '</li><li>Facebook: Beads Poetry Boutique</li></ul>']]
+      '<ul class="faq__contacts"><li>Email: ' + lnk('mailto:beadspoetry@gmail.com', 'beadspoetry@gmail.com') + '</li><li>Instagram: ' + lnk('https://www.instagram.com/beadspoetry.boutique/', '@beadspoetry.boutique') + '</li><li>Facebook: ' + lnk('https://facebook.com/share/1GSt6oNZWy', 'Beads Poetry Boutique') + '</li></ul>']]
   ];
   function faqPage() {
     return '<header class="head head--center"><p class="caps">Client Services</p><h1>Frequently Asked Questions</h1><p class="head__lead">Everything you need to know about our jewelry, custom orders, and services.</p></header><span class="rule" aria-hidden="true"></span>' +
