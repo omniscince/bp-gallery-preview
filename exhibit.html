@@ -2,66 +2,114 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exhibit — Beads Poetry</title>
-<meta name="description" content="Beads Poetry Boutique: a gallery of wearable art. Handmade beaded jewelry, made to order.">
+<title>Exhibit | Beads Poetry Boutique</title>
+<meta name="description" content="A handmade beaded piece from Beads Poetry Boutique.">
+<meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="styles.css?v=77c8164e">
 </head>
 <body data-page="exhibit">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="site-header__inner">
-    <button type="button" class="icon-btn burger" aria-label="Gallery directory and menu" data-directory><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <a class="logo" href="index.html" aria-label="Beads Poetry Boutique, the entrance"><img src="img/logo.png" alt="Beads Poetry Boutique" width="110" height="46"></a>
+    <button type="button" class="icon-btn burger" aria-label="Menu" data-menu><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="logo" href="index.html" aria-label="Beads Poetry Boutique, Main Hall"><img src="img/logo.png" alt="Beads Poetry Boutique" width="110" height="46"></a>
     <nav class="nav" aria-label="Main">
-      <a href="hall.html?h=rings" data-nav="gallery" data-directory>The Gallery</a>
-      <a href="hall.html?view=collections" data-nav="collections">Collections</a>
-      <a href="index.html#custom">Custom Orders</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
+      <a href="index.html">Main Hall</a>
+      <a href="gallery.html" aria-current="page">The Gallery</a>
+      <a href="collections.html">Collections</a>
+      <a href="custom.html">Custom Orders</a>
+      <a href="measure.html">Measurement Guide</a>
+      <a href="info.html?p=about">About the Artist</a>
     </nav>
     <div class="icons">
-      <a class="icon-btn hide-sm" href="#search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
-      <a class="icon-btn hide-sm" href="#account" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></a>
-      <a class="icon-btn" href="#cart" aria-label="Bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="cart-count" data-cart-count hidden>0</span></a>
+      <a class="icon-btn hide-sm" href="info.html?p=search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+      <a class="icon-btn hide-sm" href="info.html?p=account" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></a>
+      <a class="icon-btn" href="info.html?p=bag" aria-label="Shopping Bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="cart-count" data-cart-count hidden>0</span></a>
     </div>
   </div>
 </header>
-<main id="main">
-  <section class="scene ep-scene"><div id="exhibit"></div></section>
-</main>
-<footer class="site-footer" id="contact">
-  <div class="site-footer__grid">
-    <div>
-      <h3>Beads Poetry Boutique</h3>
-      <p>A gallery of wearable art. Handmade beaded jewelry, designed in Canada.</p>
-      <p><a href="mailto:beadspoetry@gmail.com">beadspoetry@gmail.com</a></p>
-    </div>
-    <div>
-      <h3>Follow</h3>
-      <ul>
-        <li><a href="https://www.instagram.com/beadspoetry.boutique">Instagram @beadspoetry.boutique</a></li>
-        <li><a href="https://www.instagram.com/beadspoetry">Instagram @beadspoetry</a></li>
-        <li>YouTube: Beads Poetry Studio</li>
-      </ul>
-    </div>
-    <div>
-      <h3>Service</h3>
-      <ul>
-        <li><a href="#shipping">Shipping</a></li>
-        <li><a href="#returns">Returns and Refunds</a></li>
-        <li><a href="index.html#custom">Custom Orders</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
+<dialog class="menu" aria-label="Menu">
+  <div class="menu__inner">
+    <div class="menu__top"><img src="img/logo.png" alt="Beads Poetry Boutique" width="96" height="40"><button type="button" class="icon-btn" aria-label="Close menu" data-menu-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <nav class="menu__nav" aria-label="Menu">
+      <a href="index.html">Main Hall</a>
+      <a href="gallery.html">The Gallery</a>
+    </nav>
+    <div class="menu__map" data-map-slot></div>
+    <nav class="menu__nav" aria-label="More">
+      <a href="collections.html">Collections</a>
+      <a href="custom.html">Custom Orders</a>
+      <a href="measure.html">Measurement Guide</a>
+      <a href="info.html?p=about">About the Artist</a>
+      <a href="info.html?p=contact">Contact</a>
+    </nav>
+    <div class="menu__tools">
+      <a href="info.html?p=search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></a>
+      <a href="info.html?p=account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span>My Account</span></a>
+      <a href="info.html?p=bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span>Shopping Bag</span></a>
+      <span class="menu__currency">Canada · CAD $</span>
     </div>
   </div>
-  <p class="site-footer__base">We ship to Canada, the United States, New Zealand, Australia and the United Kingdom. &copy; 2026 Beads Poetry.</p>
+</dialog>
+<main id="main">
+<section class="scene ep-scene" data-shell data-lamps="3">
+  <div id="exhibit"></div>
+</section>
+</main>
+<footer class="site-footer" id="contact">
+  <div class="site-footer__news">
+    <div><p class="caps">New Exhibitions</p><p class="site-footer__lead">Be the first to discover new pieces and collections.</p></div>
+    <form class="news" data-news novalidate>
+      <label class="sr-only" for="news-email">Email address</label>
+      <input id="news-email" type="email" placeholder="Your email address" autocomplete="email" required>
+      <button type="submit" class="btn btn--light">Subscribe</button>
+    </form>
+  </div>
+  <div class="site-footer__grid">
+    <div>
+      <h3 class="caps">The Gallery</h3>
+      <ul>
+        <li><a href="index.html">Main Hall</a></li>
+        <li><a href="gallery.html">Gallery Map</a></li>
+        <li><a href="collections.html">Collections</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="caps">Client Services</h3>
+      <ul>
+        <li><a href="custom.html">Custom Orders</a></li>
+        <li><a href="measure.html">Measurement Guide</a></li>
+        <li><a href="info.html?p=shipping">Shipping &amp; Returns</a></li>
+        <li><a href="info.html?p=care">Jewelry Care</a></li>
+        <li><a href="info.html?p=faq">FAQ</a></li>
+        <li><a href="info.html?p=contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="caps">Beads Poetry</h3>
+      <ul>
+        <li><a href="info.html?p=about">About the Artist</a></li>
+      </ul>
+      <div class="social">
+        <a class="social__btn" href="https://www.instagram.com/beadspoetry.boutique" aria-label="Instagram @beadspoetry.boutique"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="site-footer__base">
+    <label class="currency"><span class="sr-only">Country and currency</span>
+      <select><option>Canada · CAD $</option><option>United States · USD $</option><option>Australia · AUD $</option><option>New Zealand · NZD $</option></select>
+    </label>
+    <a href="info.html?p=privacy">Privacy Policy</a>
+    <a href="info.html?p=terms">Terms of Service</a>
+    <span>&copy; 2026 Beads Poetry Boutique</span>
+  </div>
 </footer>
-<script src="data.js"></script>
-<script src="app.js?v=4" defer></script>
+<div class="toast" role="status" aria-live="polite"></div>
+<script src="data.js?v=77c8164e"></script>
+<script src="app.js?v=77c8164e" defer></script>
 </body>
 </html>
