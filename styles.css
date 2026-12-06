@@ -609,7 +609,11 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
   .wf-full { display: none; }
   .wf-short { display: inline; }
   .hall-empty { flex-direction: column; text-align: center; gap: 18px; }
-  .gallery-split { padding-top: 14px; }
+  /* The Gallery: head, plan and halls stack at their own height, nothing is squeezed on top of anything */
+  .gallery-split { flex: none; display: flex; flex-direction: column; gap: 22px; padding-top: 6px; }
+  .gallery-split__map { display: block; }
+  .gallery-split__map .gmap { --room-min: 66px; }
+  .gallery-page .head__tag p { font-size: 16px; }
 
   /* exhibit: compact nav, smaller mat, price and button come up fast */
   .room { --pier: 0px; }
@@ -640,19 +644,33 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
   .form { grid-template-columns: 1fr; gap: 14px; }
   .field > label, .field > .field__label { font-size: 16px; }
   .band-photos { grid-template-columns: 1fr; }
-  .tabs { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 16px -16px 0; padding: 0 16px 6px; scrollbar-width: none; }
-  .tab { min-height: 42px; padding: 0 14px; font-size: 15px; }
+  /* the four tabs as a 2 × 2 block of plates: all visible, none cut by the screen edge */
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .tab { justify-content: center; min-height: 40px; padding: 0 6px; font-size: 14.5px; white-space: normal; line-height: 1.1; text-align: center; }
+  .tab svg { display: none; }
+  .guide .panel { padding: 16px 14px; }
+  .slide__media--two { gap: 8px; }
   .slide { grid-template-columns: minmax(0, 1fr); }
   .slide > * { min-width: 0; }
   .sizes--row caption { position: static; width: auto; height: auto; clip: auto; margin-bottom: 6px; font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-align: left; }
   .sizes--row th { display: none; }
-  .sizes--row td { padding: 6px 2px; font-size: 13px; }
-  .sizes--row tr:first-child td { font-size: 15px; }
+  .sizes-wrap { overflow: visible; }
+  .sizes--row { table-layout: fixed; }
+  .sizes--row td { padding: 6px 0; font-size: 11.5px; letter-spacing: -0.01em; }
+  .sizes--row tr:first-child td { font-size: 14px; }
   .slide__rule { display: none; }
-  .slide__fig img { max-height: 260px; }
-  .guide__nav { top: auto; bottom: -4px; margin-top: 0; }
-  .guide__nav--prev { left: 0; }
-  .guide__nav--next { right: 0; }
+  .slide__fig { padding: 8px; gap: 6px; }
+  .slide__fig img { max-height: 150px; }
+  .slide__fig svg { width: auto; height: 118px; max-height: none; }
+  .slide h2 { font-size: 28px; }
+  /* arrows join the counter row under the panel instead of sitting on its edge */
+  .guide { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; column-gap: 8px; }
+  .guide > .panel { grid-column: 1 / -1; }
+  .guide__nav { position: static; margin: 14px 0 0; grid-row: 2; }
+  .guide__nav--prev { grid-column: 1; }
+  .guide__nav--next { grid-column: 3; }
+  .guide .rail-foot { grid-column: 2; grid-row: 2; gap: 10px; }
+  .guide .rail-foot::before, .guide .rail-foot::after { display: none; }
 
   .site-footer { padding: 44px 20px 26px; }
   .site-footer__grid { grid-template-columns: 1fr 1fr; gap: 26px 18px; }

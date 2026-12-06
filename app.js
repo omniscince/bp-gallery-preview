@@ -128,8 +128,17 @@
   function placePhoto(scene) {
     var W = scene.clientWidth, H = scene.clientHeight;
     var b = W / H < 0.9 ? BG.tall : BG.wide;
-    var s = Math.max(W / b.w, H / b.h), iw = b.w * s, ih = b.h * s;
-    var ox = (W - iw) * 0.5, oy = (H - ih) * 0.75;
+    var s = Math.max(W / b.w, H / b.h), oy;
+    if (phone.matches) {
+      /* a phone has no height to spare: the wall fills the screen from the top, the floor is a strip for the buttons.
+         The photo is only scaled up evenly (never stretched) and the ceiling goes off the top. */
+      var F = $('.wayfind', scene) ? 66 : Math.round(H * 0.16);
+      s = Math.max(s, (H - F) / (b.floor - b.ceil));
+      oy = H - F - b.floor * s;
+    }
+    var iw = b.w * s, ih = b.h * s;
+    var ox = (W - iw) * 0.5;
+    if (oy === undefined) oy = (H - ih) * 0.75;
     scene.style.backgroundImage = 'url(' + b.src + ')';
     scene.style.backgroundSize = iw + 'px ' + ih + 'px';
     scene.style.backgroundPosition = ox + 'px ' + oy + 'px';
@@ -175,7 +184,7 @@
       over = overshoot(wall);
       if (over <= 1) break;
       /* still too tall: the room grows, the photo scales with it and the floor moves down */
-      scene.style.minHeight = Math.ceil(scene.clientHeight + over * 1.4 + 8) + 'px';
+      scene.style.minHeight = Math.ceil(scene.clientHeight + over * (phone.matches ? 1.05 : 1.4) + 8) + 'px';
     }
     /* a wide wall shows whole frames only: the wall narrows to the number of cards that fit */
     if (!phone.matches) walls.forEach(function (g) {
