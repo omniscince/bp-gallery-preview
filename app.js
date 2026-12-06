@@ -191,12 +191,12 @@
   }
 
   /* ---------- carousel: native scroll with snap, arrows, dots, keyboard, "03 / 12" ---------- */
-  function rail(cards, name, total) {
+  function rail(cards, name, total, tools) {
     return '<div class="gallery-wall">' +
       '<div class="rail" tabindex="0" role="region" aria-roledescription="carousel" aria-label="' + esc(name) + '. Use the arrow keys to walk along the wall."><div class="rail__row">' + cards + '</div></div>' +
       '<button type="button" class="rail-btn rail-btn--prev" aria-label="Previous">' + SVG.chevL + '</button>' +
       '<button type="button" class="rail-btn rail-btn--next" aria-label="Next">' + SVG.chevR + '</button>' +
-      '<div class="rail-foot"><div class="dots" role="group" aria-label="Wall pages"></div><span class="rail-count" aria-live="polite">01 / ' + pad(total) + '</span></div></div>';
+      '<div class="rail-foot"><div class="dots" role="group" aria-label="Wall pages"></div><span class="rail-count" aria-live="polite">01 / ' + pad(total) + '</span>' + (tools || '') + '</div></div>';
   }
   function setupRail(root) {
     var railEl = $('.rail', root);
@@ -288,7 +288,7 @@
     }
   }
 
-  /* ---------- The Gallery: the map on top, the halls below ---------- */
+  /* ---------- The Gallery: the plan and the halls, side by side on a wide screen ---------- */
   function renderGallery() {
     $('[data-map-gallery]').innerHTML = gmap(null);
     var host = $('[data-portals]');
@@ -326,12 +326,11 @@
 
     var n = v.list.length;
     var head = '<header class="head"><div class="head__main"><p class="caps">' + esc(v.label) + '</p><h1>' + esc(v.title) + '</h1></div>' +
-      '<div class="head__tag"><i aria-hidden="true"></i><p>' + esc(v.tag) + '</p></div></header>' +
-      '<div class="hall-tools">' + (c ? '' : '<button type="button" class="chip" data-map>' + SVG.map + 'Gallery Map</button>') +
-      (n > 1 ? '<button type="button" class="chip" data-grid aria-pressed="false">' + SVG.grid + '<span>View All Pieces</span></button>' +
-        '<label class="sr-only" for="sort">Sort pieces</label><select id="sort" data-sort><option value="no">Exhibit number</option><option value="up">Price: low to high</option><option value="down">Price: high to low</option></select>' : '') + '</div>';
+      '<div class="head__tag"><i aria-hidden="true"></i><p>' + esc(v.tag) + '</p></div></header>';
+    var tools = n > 1 ? '<div class="rail-tools"><label class="sr-only" for="sort">Sort pieces</label><select id="sort" data-sort><option value="no">Exhibit number</option><option value="up">Price: low to high</option><option value="down">Price: high to low</option></select>' +
+      '<button type="button" class="chip" data-grid aria-pressed="false">' + SVG.grid + '<span>View All Pieces</span></button></div>' : '';
 
-    var wall = n ? rail(v.list.map(function (x, i) { return exhibit(x, { eager: i < 4, from: v.from }); }).join(''), v.title, n) :
+    var wall = n ? rail(v.list.map(function (x, i) { return exhibit(x, { eager: i < 4, from: v.from }); }).join(''), v.title, n, tools) :
       '<div class="gallery-wall"><div class="hall-empty">' +
         '<span class="frame"><span class="frame__mat"><span class="frame__win" style="--ratio:4/5">In preparation</span></span></span>' +
         '<div class="hall-empty__note"><h2>This hall is in preparation</h2><p>New ' + esc(v.hall.title.toLowerCase()) + ' are being created in the studio. A piece can also be made especially for you.</p>' +
@@ -349,6 +348,7 @@
 
     /* View All Pieces: the same wall as a grid, with sorting */
     var gridBtn = $('[data-grid]', inner), sort = $('[data-sort]', inner);
+    if (gridBtn) gridBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
     if (gridBtn) gridBtn.addEventListener('click', function () {
       var on = gridBtn.getAttribute('aria-pressed') !== 'true';
       gridBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -371,7 +371,11 @@
 
   /* ---------- Collections ---------- */
   function renderCollections() {
-    $('[data-collections]').innerHTML = COLLECTIONS.map(collectionCard).join('');
+    var inner = $('[data-collections]');
+    inner.innerHTML = '<header class="head"><div class="head__main"><p class="caps">Curated Expressions of Wearable Art</p><h1>Collections</h1></div>' +
+      '<div class="head__tag"><i aria-hidden="true"></i><p>Works united by one idea, technique or ornament.</p></div></header>' +
+      rail(COLLECTIONS.map(collectionCard).join(''), 'Collections', COLLECTIONS.length);
+    setupRail($('.gallery-wall', inner));
     setupMapDialog(null);
   }
 

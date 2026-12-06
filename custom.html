@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=77c8164e">
+<link rel="stylesheet" href="styles.css?v=56b3d909">
 </head>
 <body data-page="custom">
 <a class="skip" href="#main">Skip to content</a>
@@ -68,21 +68,21 @@
         <div class="field"><label for="c-country">Shipping Country<span class="req">*</span></label>
           <select class="input" id="c-country" name="country" autocomplete="country-name" required><option value="">Select country</option><option>Canada</option><option>United States</option><option>Australia</option><option>New Zealand</option><option>Other</option></select><span class="field__err" id="c-country-err"></span></div>
         <div class="field"><label for="c-city">City<span class="req">*</span></label><input class="input" id="c-city" name="city" autocomplete="address-level2" placeholder="Enter city" required><span class="field__err" id="c-city-err"></span></div>
-        <div class="field field--full"><label for="c-type">Jewelry Type<span class="req">*</span></label>
+        <div class="field field--half o1"><label for="c-type">Jewelry Type<span class="req">*</span></label>
           <select class="input" id="c-type" name="type" required><option value="">Select jewelry type</option><option value="bracelet">Bracelet</option><option value="necklace">Necklace</option><option value="earrings">Earrings</option><option value="ring">Ring</option><option value="set">Jewelry Set</option><option value="band">Band for Apple Watch</option><option value="other">Other</option></select><span class="field__err" id="c-type-err"></span></div>
-        <div class="field field--full"><label for="c-design">Design &amp; Preferences<span class="req">*</span></label>
+        <div class="field field--half o3"><label for="c-design">Design &amp; Preferences<span class="req">*</span></label>
           <textarea class="input" id="c-design" name="design" placeholder="Describe your idea, preferred design, colors, materials, or include a link to an existing piece." required></textarea><span class="field__err" id="c-design-err"></span></div>
-        <div class="field--full form" data-measure style="grid-column:1/-1"></div>
-        <div class="field field--full">
+        <div class="form o2" data-measure></div>
+        <div class="field field--half field--help o4">
           <label class="check"><input type="checkbox" id="c-help"> I need help with measurements</label>
           <a class="guide-link" data-guide-link href="measure.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5L15.5 3 21 8.5 8.5 21z"/><path d="M7 11.5l2 2M9.5 9l1.5 1.5M12 6.5l2 2M14.5 4l1.5 1.5"/></svg>Measurement Guide <svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></a>
         </div>
-        <div class="field field--full"><span class="field__label">Reference Images (optional)</span>
+        <div class="field field--half o5"><span class="field__label">Reference Images (optional)</span>
           <label class="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1-.6-8A6 6 0 0 1 17 8.5 4.8 4.8 0 0 1 18 18h-1"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><b>Upload images</b><span>JPG, PNG, HEIC (up to 10 MB, max 5 files)</span><input type="file" id="c-refs" accept=".jpg,.jpeg,.png,.heic" multiple><span class="drop__files"></span></label>
           <span class="field__err" id="c-refs-err"></span></div>
-        <div class="field"><label for="c-date">Desired Delivery Date<span class="req">*</span></label><input class="input" id="c-date" name="date" type="date" required><span class="field__err" id="c-date-err"></span></div>
-        <div class="field field--check"><label class="check"><input type="checkbox" id="c-nodate"> No specific deadline</label></div>
-        <div class="form__submit">
+        <div class="field o6"><label for="c-date">Desired Delivery Date<span class="req">*</span></label><input class="input" id="c-date" name="date" type="date" required><span class="field__err" id="c-date-err"></span></div>
+        <div class="field field--check o7"><label class="check"><input type="checkbox" id="c-nodate"> No specific deadline</label></div>
+        <div class="form__submit o8">
           <button type="submit" class="btn">Submit Your Request <svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></button>
           <p class="form__note">Your request will be personally reviewed. I will contact you by email to discuss the details, pricing and production time.</p>
           <p class="form__req">* Required fields</p>
@@ -141,7 +141,7 @@
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=77c8164e"></script>
-<script src="app.js?v=77c8164e" defer></script>
+<script src="data.js?v=56b3d909"></script>
+<script src="app.js?v=56b3d909" defer></script>
 </body>
 </html>

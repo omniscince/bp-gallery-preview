@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=77c8164e">
+<link rel="stylesheet" href="styles.css?v=56b3d909">
 </head>
 <body data-page="gallery">
 <a class="skip" href="#main">Skip to content</a>
@@ -56,15 +56,20 @@
   </div>
 </dialog>
 <main id="main">
-<section class="scene page" data-shell data-arches data-lamps="4" aria-labelledby="g-title">
-  <div class="page__inner">
-    <header class="head head--center"><p class="caps">Permanent Exhibition</p><h1 id="g-title">The Gallery</h1><p class="head__lead">Seven halls, one for each kind of jewelry. Choose a room on the plan or walk along the halls below.</p></header>
-    <div class="gallery-map" data-map-gallery></div>
+<section class="scene hall gallery-page" data-shell data-arches data-lamps="6" aria-labelledby="g-title">
+  <div class="hall__inner gallery-split">
+    <div class="gallery-split__map">
+      <header class="head"><div class="head__main"><p class="caps">Permanent Exhibition</p><h1 id="g-title">The Gallery</h1></div></header>
+      <p class="gallery-split__lead">Seven halls, one for each kind of jewelry. Choose a room on the plan or walk along the halls.</p>
+      <div data-map-gallery></div>
+    </div>
+    <div class="gallery-split__halls" data-portals></div>
   </div>
-</section>
-<section class="band band--wall" aria-labelledby="halls-title">
-  <div class="band__head"><h2 id="halls-title" class="sr-only">Exhibition halls</h2></div>
-  <div data-portals></div>
+  <nav class="wayfind" aria-label="Wayfinding">
+    <a class="waylink" href="index.html"><svg class="arrow-l" viewBox="0 0 22 9" aria-hidden="true"><path d="M22 4.5H1M5 1L1 4.5 5 8"/></svg><span>Main Hall</span></a>
+    <a class="waylink wayfind__map" href="collections.html"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5"/><rect x="9.5" y="1.5" width="5" height="5"/><rect x="1.5" y="9.5" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/></svg><span>Collections</span></a>
+    <a class="waylink" href="hall.html?h=bracelets"><span class="wf-full">Hall 01 — Bracelets</span><span class="wf-short">Hall 01</span><svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></a>
+  </nav>
 </section>
 </main>
 <footer class="site-footer" id="contact">
@@ -116,7 +121,7 @@
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=77c8164e"></script>
-<script src="app.js?v=77c8164e" defer></script>
+<script src="data.js?v=56b3d909"></script>
+<script src="app.js?v=56b3d909" defer></script>
 </body>
 </html>

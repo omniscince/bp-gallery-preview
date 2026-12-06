@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=77c8164e">
+<link rel="stylesheet" href="styles.css?v=56b3d909">
 </head>
 <body data-page="measure">
 <a class="skip" href="#main">Skip to content</a>
@@ -60,7 +60,6 @@
   <div class="page__inner">
     <header class="head head--center head--soft"><p class="caps">Measurement Guide</p><h1 id="mg-title">Find Your Perfect Fit</h1></header>
     <span class="rule" aria-hidden="true"></span>
-    <p class="page__lead">Choose a category to see how to measure.</p>
     <div class="tabs" role="tablist" aria-label="Category">
       <button type="button" class="tab" role="tab" id="t-bands" data-tab="bands" aria-controls="s-bands"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="8" width="10" height="8" rx="2.5"/><path d="M8.5 8V3h7v5M8.5 16v5h7v-5"/></svg>Bands for Apple Watch</button>
       <button type="button" class="tab" role="tab" id="t-rings" data-tab="rings" aria-controls="s-rings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14.5" r="6"/><path d="M9.5 8.5L12 4.5l2.5 4"/></svg>Rings</button>
@@ -95,9 +94,10 @@
           <div>
             <h2>Rings</h2><span class="rule" aria-hidden="true"></span>
             <p>Take a ring that fits the chosen finger well and measure its inner diameter in millimetres. Then find the closest size below.</p>
-            <table class="sizes"><thead><tr><th scope="col">US size</th><th scope="col">Inner diameter</th></tr></thead><tbody>
-              <tr><td>4</td><td>14.9 mm</td></tr><tr><td>5</td><td>15.7 mm</td></tr><tr><td>6</td><td>16.5 mm</td></tr><tr><td>7</td><td>17.3 mm</td></tr><tr><td>8</td><td>18.1 mm</td></tr><tr><td>9</td><td>18.9 mm</td></tr><tr><td>10</td><td>19.8 mm</td></tr><tr><td>11</td><td>20.6 mm</td></tr><tr><td>12</td><td>21.4 mm</td></tr>
-            </tbody></table>
+            <div class="sizes-wrap"><table class="sizes sizes--row"><caption>US ring size · inner diameter, mm</caption><tbody>
+              <tr><th scope="row">US size</th><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td></tr>
+              <tr><th scope="row">Diameter, mm</th><td>14.9</td><td>15.7</td><td>16.5</td><td>17.3</td><td>18.1</td><td>18.9</td><td>19.8</td><td>20.6</td><td>21.4</td></tr>
+            </tbody></table></div>
           </div>
         </div>
         <div class="slide" id="s-necklaces" role="tabpanel" aria-labelledby="t-necklaces" hidden>
@@ -109,9 +109,10 @@
           <div>
             <h2>Necklaces</h2><span class="rule" aria-hidden="true"></span>
             <p>Place a soft tape or a string around your neck where you want the necklace to sit, then measure its length.</p>
-            <table class="sizes"><thead><tr><th scope="col">Length</th><th scope="col">Centimetres</th></tr></thead><tbody>
-              <tr><td>14″</td><td>36 cm</td></tr><tr><td>16″</td><td>41 cm</td></tr><tr><td>18″</td><td>46 cm</td></tr><tr><td>20″</td><td>51 cm</td></tr><tr><td>24″</td><td>61 cm</td></tr><tr><td>30″</td><td>76 cm</td></tr><tr><td>36″</td><td>91 cm</td></tr>
-            </tbody></table>
+            <div class="sizes-wrap"><table class="sizes sizes--row"><caption>Length in inches · centimetres</caption><tbody>
+              <tr><th scope="row">Inches</th><td>14″</td><td>16″</td><td>18″</td><td>20″</td><td>24″</td><td>30″</td><td>36″</td></tr>
+              <tr><th scope="row">Centimetres</th><td>36</td><td>41</td><td>46</td><td>51</td><td>61</td><td>76</td><td>91</td></tr>
+            </tbody></table></div>
           </div>
         </div>
         <div class="slide" id="s-bracelets" role="tabpanel" aria-labelledby="t-bracelets" hidden>
@@ -194,7 +195,7 @@
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=77c8164e"></script>
-<script src="app.js?v=77c8164e" defer></script>
+<script src="data.js?v=56b3d909"></script>
+<script src="app.js?v=56b3d909" defer></script>
 </body>
 </html>
