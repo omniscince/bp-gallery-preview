@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=d5f0c809">
+<link rel="stylesheet" href="styles.css?v=bb521eaf">
 </head>
 <body data-page="custom">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,7 +27,7 @@
     </nav>
     <div class="icons">
       <a class="icon-btn hide-sm" href="info.html?p=search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
-      <a class="icon-btn hide-sm" href="info.html?p=account" aria-label="Account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></a>
+      <span class="icon-btn icon-btn--off hide-sm" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg></span>
       <a class="icon-btn" href="info.html?p=bag" aria-label="Shopping Bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="cart-count" data-cart-count hidden>0</span></a>
     </div>
   </div>
@@ -49,7 +49,7 @@
     </nav>
     <div class="menu__tools">
       <a href="info.html?p=search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></a>
-      <a href="info.html?p=account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span>My Account</span></a>
+      <span class="menu__off" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span>My Account</span></span>
       <a href="info.html?p=bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span>Shopping Bag</span></a>
       <span class="menu__currency">Canada · CAD $</span>
     </div>
@@ -66,10 +66,10 @@
         <div class="field"><label for="c-name">Full Name<span class="req">*</span></label><input class="input" id="c-name" name="name" autocomplete="name" placeholder="Enter your name" required><span class="field__err" id="c-name-err"></span></div>
         <div class="field"><label for="c-email">Email Address<span class="req">*</span></label><input class="input" id="c-email" name="email" type="email" autocomplete="email" placeholder="Enter your email" required><span class="field__err" id="c-email-err"></span></div>
         <div class="field"><label for="c-country">Shipping Country<span class="req">*</span></label>
-          <select class="input" id="c-country" name="country" autocomplete="country-name" required><option value="">Select country</option><option>Canada</option><option>United States</option><option>Australia</option><option>New Zealand</option><option>Other</option></select><span class="field__err" id="c-country-err"></span></div>
-        <div class="field"><label for="c-city">City<span class="req">*</span></label><input class="input" id="c-city" name="city" autocomplete="address-level2" placeholder="Enter city" required><span class="field__err" id="c-city-err"></span></div>
+          <div class="combo"><input class="input" id="c-country" name="country" placeholder="Start typing your country" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="c-country-list" data-combo="country"><ul class="combo__list" id="c-country-list" role="listbox" aria-label="Countries" hidden></ul></div><small id="c-country-note" hidden>Shipping to this country will be confirmed by email.</small><span class="field__err" id="c-country-err"></span></div>
+        <div class="field"><label for="c-city">Shipping City<span class="req">*</span></label><div class="combo"><input class="input" id="c-city" name="city" autocomplete="off" placeholder="Choose a country first, or type your city" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="c-city-list" data-combo="city"><ul class="combo__list" id="c-city-list" role="listbox" aria-label="Cities" hidden></ul></div><span class="field__err" id="c-city-err"></span></div>
         <div class="field field--half o1"><label for="c-type">Jewelry Type<span class="req">*</span></label>
-          <select class="input" id="c-type" name="type" required><option value="">Select jewelry type</option><option value="bracelet">Bracelet</option><option value="necklace">Necklace</option><option value="earrings">Earrings</option><option value="ring">Ring</option><option value="set">Jewelry Set</option><option value="band">Band for Apple Watch</option><option value="other">Other</option></select><span class="field__err" id="c-type-err"></span></div>
+          <select class="input" id="c-type" name="type" required><option value="">Select jewelry type</option><option value="bracelet">Bracelets</option><option value="necklace">Necklaces</option><option value="earrings">Earrings</option><option value="ring">Rings</option><option value="set">Jewelry Sets</option><option value="band">Bands for Apple Watch</option><option value="other">Others</option></select><span class="field__err" id="c-type-err"></span></div>
         <div class="field field--half o3"><label for="c-design">Design &amp; Preferences<span class="req">*</span></label>
           <textarea class="input" id="c-design" name="design" placeholder="Describe your idea, preferred design, colors, materials, or include a link to an existing piece." required></textarea><span class="field__err" id="c-design-err"></span></div>
         <div class="form o2" data-measure></div>
@@ -80,7 +80,7 @@
         <div class="field field--half o5"><span class="field__label">Reference Images (optional)</span>
           <label class="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1-.6-8A6 6 0 0 1 17 8.5 4.8 4.8 0 0 1 18 18h-1"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><b>Upload images</b><span>JPG, PNG, HEIC (up to 10 MB, max 5 files)</span><input type="file" id="c-refs" accept=".jpg,.jpeg,.png,.heic" multiple><span class="drop__files"></span></label>
           <span class="field__err" id="c-refs-err"></span></div>
-        <div class="field o6"><label for="c-date">Desired Delivery Date<span class="req">*</span></label><input class="input" id="c-date" name="date" type="date" required><span class="field__err" id="c-date-err"></span></div>
+        <div class="field o6"><label for="c-date">Desired Delivery Date (optional)</label><input class="input" id="c-date" name="date" type="date"><span class="field__err" id="c-date-err"></span></div>
         <div class="field field--check o7"><label class="check"><input type="checkbox" id="c-nodate"> No specific deadline</label></div>
         <div class="form__submit o8">
           <button type="submit" class="btn btn--dark">Submit Your Request <svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></button>
@@ -94,7 +94,7 @@
 </main>
 <footer class="site-footer" id="contact">
   <div class="site-footer__news">
-    <div><p class="caps">New Exhibitions</p><p class="site-footer__lead">Be the first to discover new pieces and collections.</p></div>
+    <div><p class="caps">New Arts</p><p class="site-footer__lead">Be the first to discover new pieces and collections.</p></div>
     <form class="news" data-news novalidate>
       <label class="sr-only" for="news-email">Email address</label>
       <input id="news-email" type="email" placeholder="Your email address" autocomplete="email" required>
@@ -114,9 +114,9 @@
       <h3 class="caps">Client Services</h3>
       <ul>
         <li><a href="custom.html">Custom Orders</a></li>
-        <li><a href="measure.html">Measurement Guide</a></li>
+        <li><a href="measure.html">Measurement Guides</a></li>
         <li><a href="info.html?p=shipping">Shipping &amp; Returns</a></li>
-        <li><a href="info.html?p=care">Jewelry Care</a></li>
+        <li><a href="info.html?p=care">Jewelry Care Guide</a></li>
         <li><a href="info.html?p=faq">FAQ</a></li>
         <li><a href="info.html?p=contact">Contact</a></li>
       </ul>
@@ -128,6 +128,7 @@
       </ul>
       <div class="social">
         <a class="social__btn" href="https://www.instagram.com/beadspoetry.boutique" aria-label="Instagram @beadspoetry.boutique"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6"/></svg></a>
+        <span class="social__btn social__btn--off" role="img" aria-label="Facebook, link coming soon" title="Facebook — link coming soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 20.5v-7.3h2.5l.4-2.9h-2.9V8.5c0-.8.3-1.4 1.4-1.4h1.6V4.6c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v1.9H8v2.9h2.5v7.3"/></svg></span>
       </div>
     </div>
   </div>
@@ -141,7 +142,7 @@
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=d5f0c809"></script>
-<script src="app.js?v=d5f0c809" defer></script>
+<script src="data.js?v=bb521eaf"></script>
+<script src="app.js?v=bb521eaf" defer></script>
 </body>
 </html>

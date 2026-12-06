@@ -91,7 +91,7 @@
     opts = opts || {};
     return '<a class="ex" href="' + href + '"' + (opts.attrs || '') + '>' + art +
       '<span class="tag"><span class="tag__no">' + no + '</span>' +
-      '<span class="tag__title' + (opts.one ? ' tag__title--one' : '') + '">' + esc(title) + '</span>' +
+      '<span class="tag__title">' + esc(title) + '</span>' +
       '<span class="tag__price' + (opts.caps ? ' tag__price--caps' : '') + '">' + last + '</span></span></a>';
   }
   function emptyFrame() { return '<span class="frame frame--empty"><span class="frame__mat"><span class="frame__win">In preparation</span></span></span>'; }
@@ -122,7 +122,7 @@
   /* ---------- the photographed wall: Aida's 16:9 and 9:16 photos, scaled like `cover`, never distorted ----------
      l/r: the wall's inner edges, floor: the top of the skirting, ceil: the underside of the soffit (photo pixels) */
   var BG = {
-    wide: { src: 'img/bg/main-desktop.jpg', w: 1280, h: 720, l: 134, r: 1151, floor: 572, ceil: 97 },
+    wide: { src: 'img/bg/main-desktop.jpg', w: 1280, h: 720, l: 131, r: 1151, floor: 570, ceil: 92 },
     tall: { src: 'img/bg/main-mobile.jpg', w: 720, h: 1280, l: 88, r: 632, floor: 922, ceil: 175 }
   };
   function placePhoto(scene) {
@@ -138,7 +138,15 @@
     }
     var iw = b.w * s, ih = b.h * s;
     var ox = (W - iw) * 0.5;
-    if (oy === undefined) oy = (H - ih) * 0.75;
+    if (oy === undefined) {
+      /* what does not fit is taken from the ceiling and the floor in proportion to their size in the photo,
+         so a wide window keeps the top of the wall and does not fill up with floor */
+      var C = ih - H, share = b.ceil / (b.ceil + b.h - b.floor);
+      oy = -C * share;
+      /* a hall needs a strip of floor for its buttons */
+      var need = $('.wayfind', scene) ? 72 : 0, floorSeen = H - (oy + b.floor * s);
+      if (floorSeen < need) oy = Math.max(-C, oy - (need - floorSeen));
+    }
     scene.style.backgroundImage = 'url(' + b.src + ')';
     scene.style.backgroundSize = iw + 'px ' + ih + 'px';
     scene.style.backgroundPosition = ox + 'px ' + oy + 'px';
@@ -157,7 +165,7 @@
      then made smaller until the plaques clear the skirting; a phone grows the room instead of shrinking the art */
   function cardWidth(wall) {
     var railEl = $('.rail', wall), W = (railEl || wall).clientWidth;
-    if (wall.hasAttribute('data-main')) return Math.min(230, Math.round(W * 0.17));
+    if (wall.hasAttribute('data-main')) return Math.min(244, Math.round(W * 0.18));
     if ($('.hall-empty', wall)) return phone.matches ? Math.round(W * 0.42) : Math.min(220, Math.round(W * 0.2));
     if (phone.matches) return Math.min(280, Math.round(W * 0.66));
     var row = $('.rail__row', wall), cs = row ? getComputedStyle(row) : null;
@@ -186,16 +194,12 @@
       /* still too tall: the room grows, the photo scales with it and the floor moves down */
       scene.style.minHeight = Math.ceil(scene.clientHeight + over * (phone.matches ? 1.05 : 1.4) + 8) + 'px';
     }
-    /* a wide wall shows whole frames only: the wall narrows to the number of cards that fit */
-    if (!phone.matches) walls.forEach(function (g) {
-      var row = $('.rail__row', g);
-      if (!row) return;
-      var cs = getComputedStyle(row), gap = parseFloat(cs.columnGap) || 0, pad = parseFloat(cs.paddingLeft) || 0;
-      var w = parseFloat(getComputedStyle(wall).getPropertyValue('--w')) || 200, count = row.children.length;
-      var n = Math.floor((g.clientWidth - 2 * pad + gap) / (w + gap));
-      if (n >= 1 && count > n) g.style.width = Math.ceil(n * w + (n - 1) * gap + 2 * pad) + 'px';
-    });
     walls.forEach(function (g) { if (g._rebuild) g._rebuild(); });
+    /* the two plaques of the Main Hall are one row: one height, the taller one decides */
+    var mainTags = wall.hasAttribute('data-main') ? $$('.mh-side .tag', wall) : [];
+    mainTags.forEach(function (t) { t.style.minHeight = ''; });
+    var tallest = Math.max.apply(null, [0].concat(mainTags.map(function (t) { return t.offsetHeight; })));
+    mainTags.forEach(function (t) { t.style.minHeight = tallest + 'px'; });
   }
   function setupPhotos() {
     var scenes = $$('.photo');
@@ -295,6 +299,16 @@
       var row = $('.rail__row', railEl), first = items()[0];
       if (phone.matches && first) row.style.setProperty('--gap', Math.ceil((railEl.clientWidth - first.offsetWidth) / 2 + 2) + 'px');
       else row.style.removeProperty('--gap');
+      /* a wide wall shows whole frames only: on every rebuild (load, resize, fonts) the wall narrows to the number
+         of whole cards that fit, measured from the card, gap and padding as they are now */
+      if (root.closest('.wall')) {
+        root.style.width = '';
+        if (!phone.matches && first) {
+          var cs = getComputedStyle(row), gap = parseFloat(cs.columnGap) || 0, pad = parseFloat(cs.paddingLeft) || 0, cw = first.offsetWidth;
+          var n = Math.floor((root.clientWidth - 2 * pad + gap) / (cw + gap));
+          if (n >= 1 && items().length > n) root.style.width = Math.ceil(n * cw + (n - 1) * gap + 2 * pad) + 'px';
+        }
+      }
       pages = max() > 4 ? Math.ceil(railEl.scrollWidth / railEl.clientWidth - 0.05) : 1;
       if (phone.matches && max() > 4) pages = items().length;
       root.classList.toggle('is-static', pages < 2);
@@ -358,7 +372,7 @@
   function renderGallery() {
     $('[data-map-gallery]').innerHTML = gmap(null);
     var host = $('[data-portals]');
-    host.innerHTML = rail(HALLS.map(hallCard).join(''), 'The exhibition halls', HALLS.length);
+    host.innerHTML = rail(HALLS.map(hallCard).join(''), 'The gallery halls', HALLS.length);
     setupRail($('.gallery-wall', host));
   }
 
@@ -468,7 +482,7 @@
       return '<button type="button" class="thumb" data-src="' + src + '" aria-pressed="' + (k === 0) + '" aria-label="Photo ' + (k + 1) + ' of ' + p.imgs.length + '">' + frame(src, '', { eager: true }) + '</button>';
     }).join('') : '';
     function pn(h, dir) {
-      var label = dir < 0 ? 'Previous Exhibit' : 'Next Exhibit';
+      var label = dir < 0 ? 'Previous Art' : 'Next Art';
       var inner = dir < 0 ? SVG.arrowL + '<span class="lg">' + label + '</span>' : '<span class="lg">' + label + '</span>' + SVG.arrowR;
       return h ? '<a class="btn btn--sm" href="exhibit.html?p=' + h + keep + '" aria-label="' + label + '">' + inner + '</a>' :
         '<span class="btn btn--sm" aria-disabled="true" aria-label="' + label + ' (none)">' + inner + '</span>';
@@ -568,6 +582,89 @@
     },
     other: function () { return field('m-other', 'Measurements', text('m-other', 'Enter the measurements that matter for your piece'), true); }
   };
+  /* ---------- Shipping Country / City: a searchable list with the four shipping countries pinned on top ---------- */
+  var PINNED = ['Canada', 'United States', 'Australia', 'New Zealand'];
+  var COUNTRIES = ('Afghanistan|Albania|Algeria|Andorra|Angola|Antigua and Barbuda|Argentina|Armenia|Aruba|Austria|Azerbaijan|Bahamas|Bahrain|Bangladesh|Barbados|Belarus|Belgium|Belize|Benin|Bermuda|Bhutan|Bolivia|Bosnia and Herzegovina|Botswana|Brazil|Brunei|Bulgaria|Burkina Faso|Burundi|' +
+    'Cambodia|Cameroon|Cape Verde|Cayman Islands|Central African Republic|Chad|Chile|China|Colombia|Comoros|Congo|Congo (DRC)|Cook Islands|Costa Rica|Côte d’Ivoire|Croatia|Cuba|Curaçao|Cyprus|Czechia|Denmark|Djibouti|Dominica|Dominican Republic|Ecuador|Egypt|El Salvador|Equatorial Guinea|Eritrea|Estonia|Eswatini|Ethiopia|' +
+    'Faroe Islands|Fiji|Finland|France|French Polynesia|Gabon|Gambia|Georgia|Germany|Ghana|Gibraltar|Greece|Greenland|Grenada|Guadeloupe|Guam|Guatemala|Guernsey|Guinea|Guinea-Bissau|Guyana|Haiti|Honduras|Hong Kong|Hungary|Iceland|India|Indonesia|Iran|Iraq|Ireland|Isle of Man|Israel|Italy|Jamaica|Japan|Jersey|Jordan|' +
+    'Kazakhstan|Kenya|Kiribati|Kosovo|Kuwait|Kyrgyzstan|Laos|Latvia|Lebanon|Lesotho|Liberia|Libya|Liechtenstein|Lithuania|Luxembourg|Macao|Madagascar|Malawi|Malaysia|Maldives|Mali|Malta|Marshall Islands|Martinique|Mauritania|Mauritius|Mexico|Micronesia|Moldova|Monaco|Mongolia|Montenegro|Morocco|Mozambique|Myanmar|' +
+    'Namibia|Nauru|Nepal|Netherlands|New Caledonia|Nicaragua|Niger|Nigeria|North Korea|North Macedonia|Norway|Oman|Pakistan|Palau|Palestine|Panama|Papua New Guinea|Paraguay|Peru|Philippines|Poland|Portugal|Puerto Rico|Qatar|Réunion|Romania|Russia|Rwanda|' +
+    'Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Samoa|San Marino|São Tomé and Príncipe|Saudi Arabia|Senegal|Serbia|Seychelles|Sierra Leone|Singapore|Slovakia|Slovenia|Solomon Islands|Somalia|South Africa|South Korea|South Sudan|Spain|Sri Lanka|Sudan|Suriname|Sweden|Switzerland|Syria|' +
+    'Taiwan|Tajikistan|Tanzania|Thailand|Timor-Leste|Togo|Tonga|Trinidad and Tobago|Tunisia|Türkiye|Turkmenistan|Turks and Caicos Islands|Tuvalu|Uganda|Ukraine|United Arab Emirates|United Kingdom|Uruguay|Uzbekistan|Vanuatu|Vatican City|Venezuela|Vietnam|Yemen|Zambia|Zimbabwe').split('|')
+    .sort(function (a, b) { return a.localeCompare(b, 'en'); });
+  var ALIAS = { usa: 'United States', us: 'United States', america: 'United States', uk: 'United Kingdom', britain: 'United Kingdom', england: 'United Kingdom', scotland: 'United Kingdom',
+    turkey: 'Türkiye', 'czech republic': 'Czechia', 'ivory coast': 'Côte d’Ivoire', burma: 'Myanmar', swaziland: 'Eswatini', holland: 'Netherlands', uae: 'United Arab Emirates', nz: 'New Zealand', korea: 'South Korea' };
+  /* the main cities for the four shipping countries; any other city is typed by hand (the live store takes them from a full dataset) */
+  var CITIES = {
+    'Canada': 'Abbotsford|Ajax|Aurora|Barrie|Brampton|Burlington|Burnaby|Calgary|Cambridge|Charlottetown|Edmonton|Fredericton|Gatineau|Guelph|Halifax|Hamilton|Iqaluit|Kamloops|Kelowna|Kingston|Kitchener|Laval|Lethbridge|Lévis|London|Longueuil|Markham|Milton|Mississauga|Moncton|Montreal|Nanaimo|Newmarket|Niagara Falls|Oakville|Oshawa|Ottawa|Peterborough|Pickering|Quebec City|Red Deer|Regina|Richmond|Richmond Hill|Saguenay|Saint John|Saskatoon|Sault Ste. Marie|Sherbrooke|St. Catharines|St. John’s|Stouffville|Sudbury|Surrey|Thunder Bay|Toronto|Trois-Rivières|Vancouver|Vaughan|Victoria|Waterloo|Whitby|Whitehorse|Windsor|Winnipeg|Yellowknife',
+    'United States': 'Albuquerque|Anchorage|Arlington|Atlanta|Austin|Baltimore|Boise|Boston|Buffalo|Charlotte|Chicago|Cincinnati|Cleveland|Colorado Springs|Columbus|Dallas|Denver|Des Moines|Detroit|El Paso|Fort Worth|Fresno|Honolulu|Houston|Indianapolis|Irvine|Jacksonville|Jersey City|Kansas City|Las Vegas|Long Beach|Los Angeles|Louisville|Madison|Memphis|Mesa|Miami|Milwaukee|Minneapolis|Nashville|New Orleans|New York|Newark|Oakland|Oklahoma City|Omaha|Orlando|Philadelphia|Phoenix|Pittsburgh|Plano|Portland|Raleigh|Richmond|Sacramento|Salt Lake City|San Antonio|San Diego|San Francisco|San Jose|Scottsdale|Seattle|Spokane|St. Louis|Tampa|Tucson|Tulsa|Virginia Beach|Washington',
+    'Australia': 'Adelaide|Albury|Alice Springs|Ballarat|Bendigo|Brisbane|Bunbury|Cairns|Canberra|Coffs Harbour|Darwin|Geelong|Gladstone|Gold Coast|Hobart|Launceston|Mackay|Melbourne|Mildura|Newcastle|Perth|Rockhampton|Shepparton|Sunshine Coast|Sydney|Toowoomba|Townsville|Wagga Wagga|Wollongong',
+    'New Zealand': 'Auckland|Blenheim|Christchurch|Dunedin|Gisborne|Hamilton|Hastings|Invercargill|Lower Hutt|Napier|Nelson|New Plymouth|Palmerston North|Porirua|Queenstown|Rotorua|Taupō|Tauranga|Timaru|Upper Hutt|Wellington|Whanganui|Whangārei'
+  };
+  function norm(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, '').toLowerCase().trim(); }
+  /* one combobox: type to filter, arrows to move, Enter to choose, Esc to close; strict = only a value from the list */
+  function combo(input, source, strict, onPick) {
+    var list = input.parentNode.querySelector('.combo__list'), active = -1, typed = false;
+    function exact(v) {
+      var k = norm(v), src = source().all;
+      for (var i = 0; i < src.length; i++) if (norm(src[i]) === k) return src[i];
+      return strict && ALIAS[k] ? ALIAS[k] : '';
+    }
+    function check() { if (strict) input.setCustomValidity(!input.value.trim() || exact(input.value) ? '' : 'Please choose a country from the list.'); }
+    function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); active = -1; }
+    function open() {
+      var src = source(), q = typed ? norm(input.value) : '', groups;
+      if (!src.all.length) { close(); return; }
+      if (!q) groups = [src.pinned, src.rest];
+      else {
+        var starts = [], inside = [], via = ALIAS[q] || '';
+        src.all.forEach(function (n) { var k = norm(n), at = k.indexOf(q); if (at === 0 || n === via) starts.push(n); else if (at > 0) inside.push(n); });
+        groups = [starts.concat(inside)];
+      }
+      groups = groups.filter(function (g) { return g.length; });
+      if (!groups.length && !strict) { close(); return; }
+      var i = 0;
+      list.innerHTML = groups.length ? groups.map(function (g) {
+        return g.map(function (n) { return '<li class="combo__opt" role="option" id="' + input.id + '-o' + (i++) + '" aria-selected="false">' + esc(n) + '</li>'; }).join('');
+      }).join('<li class="combo__sep" role="presentation"></li>') : '<li class="combo__empty" role="presentation">No matching country</li>';
+      list.hidden = false; list.scrollTop = 0; active = -1;
+      input.setAttribute('aria-expanded', 'true'); input.removeAttribute('aria-activedescendant');
+    }
+    function move(d) {
+      var opts = $$('.combo__opt', list);
+      if (!opts.length) return;
+      if (opts[active]) opts[active].setAttribute('aria-selected', 'false');
+      active = (active + d + opts.length) % opts.length;
+      opts[active].setAttribute('aria-selected', 'true');
+      input.setAttribute('aria-activedescendant', opts[active].id);
+      opts[active].scrollIntoView({ block: 'nearest' });
+    }
+    function pick(v) {
+      var was = input.value;
+      input.value = v; typed = false; close(); check();
+      input.setAttribute('aria-invalid', 'false');
+      var err = $('#' + input.id + '-err'); if (err) err.textContent = '';
+      if (onPick && v !== input._picked) onPick(v, was);
+      input._picked = v;
+    }
+    input.addEventListener('focus', function () { typed = false; open(); });
+    input.addEventListener('click', function () { if (list.hidden) open(); });
+    input.addEventListener('input', function () { typed = true; check(); open(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (list.hidden) open(); move(e.key === 'ArrowDown' ? 1 : -1); }
+      else if (e.key === 'Enter' && !list.hidden && active >= 0) { e.preventDefault(); pick($$('.combo__opt', list)[active].textContent); }
+      else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); close(); }
+    });
+    input.addEventListener('blur', function () {
+      close();
+      var v = exact(input.value);
+      if (v) { if (v !== input.value || v !== input._picked) pick(v); }
+      else if (strict) { check(); if (input._picked && onPick) onPick('', input._picked); input._picked = ''; }
+    });
+    list.addEventListener('mousedown', function (e) { var o = e.target.closest('.combo__opt'); if (!o) return; e.preventDefault(); pick(o.textContent); });
+    return { reset: function () { input._picked = ''; check(); } };
+  }
+
   function renderCustom() {
     var form = $('[data-custom]');
     if (!form) return;
@@ -580,7 +677,8 @@
       paintHelp();
       $$('[data-files]', slot).forEach(watchFiles);
     }
-    function paintHelp() { $$('[data-measure-input]', form).forEach(function (el) { el.required = !help.checked; }); }
+    /* "I need help with measurements" lifts the requirement; unticking puts it back */
+    function paintHelp() { form.classList.toggle('is-help', help.checked); $$('[data-measure-input]', form).forEach(function (el) { el.required = !help.checked; if (help.checked) { el.setAttribute('aria-invalid', 'false'); var er = $('#' + el.id + '-err', form); if (er) er.textContent = ''; } }); }
     function watchFiles(input) {
       input.addEventListener('change', function () {
         var out = input.parentNode.querySelector('.drop__files');
@@ -594,7 +692,15 @@
     date.min = today.toISOString().slice(0, 10);
     type.addEventListener('change', paintMeasure);
     help.addEventListener('change', paintHelp);
-    nodate.addEventListener('change', function () { date.disabled = nodate.checked; date.required = !nodate.checked; if (nodate.checked) date.value = ''; });
+    /* the date is optional; "No specific deadline" switches it off and clears it */
+    nodate.addEventListener('change', function () { date.disabled = nodate.checked; if (nodate.checked) { date.value = ''; date.setAttribute('aria-invalid', 'false'); $('#c-date-err', form).textContent = ''; } });
+    var country = $('#c-country', form), city = $('#c-city', form), note = $('#c-country-note', form);
+    var cityBox = combo(city, function () { var l = CITIES[country.value] ? CITIES[country.value].split('|') : []; return { pinned: [], rest: l, all: l }; }, false);
+    combo(country, function () { return { pinned: PINNED, rest: COUNTRIES, all: PINNED.concat(COUNTRIES) }; }, true, function (v, was) {
+      note.hidden = !v || PINNED.indexOf(v) >= 0;
+      city.placeholder = CITIES[v] ? 'Start typing your city' : 'Enter your city';
+      if (was && v !== was) { city.value = ''; cityBox.reset(); }
+    });
     watchFiles(refs);
     paintMeasure();
 
@@ -610,8 +716,9 @@
       });
       if (first) { first.focus(); return; }
       var card = form.closest('.panel');
-      card.innerHTML = '<div class="thanks" tabindex="-1"><p class="caps">Request received</p><h2>Thank you</h2>' +
-        '<p>Thank you for your request. I look forward to discussing your custom piece with you. You will be contacted by email.</p>' +
+      card.innerHTML = '<div class="thanks" tabindex="-1"><p class="caps">Request received</p><h2>Thank you for your request.</h2>' +
+        '<p>Your custom order inquiry has been received. We will review your vision and contact you by email to discuss the details.</p>' +
+        '<p class="thanks__sign">Beads Poetry Boutique</p>' +
         '<a class="btn" href="index.html">Return to the Main Hall' + SVG.arrowR + '</a>' +
         '<p class="form__req" style="margin-top:22px">Prototype preview: this form is not connected yet, nothing was sent.</p></div>';
       $('.thanks', card).focus();
@@ -660,19 +767,81 @@
     about: ['The Artist', 'About the Artist', 'Each piece is designed and woven by hand, bead by bead, in the Beads Poetry studio. The artist’s story and portrait will be added here.'],
     contact: ['Client Services', 'Contact', 'For questions about a piece, an order or a commission, write to beadspoetry@gmail.com or send a message on Instagram @beadspoetry.boutique.'],
     shipping: ['Client Services', 'Shipping & Returns', 'We ship to Canada, the United States, Australia and New Zealand. For other countries, please contact us before ordering. Made-to-order and custom pieces are not returnable.'],
-    care: ['Client Services', 'Jewelry Care', 'Handmade beadwork is delicate. Keep it dry, store it flat, and put it on after perfume and lotion.'],
-    faq: ['Client Services', 'FAQ', 'Answers to frequent questions will be added here.'],
+    care: ['Client Services', 'Jewelry Care Guide', 'Handmade beadwork is delicate. Keep it dry, store it flat, and put it on after perfume and lotion.'],
+    faq: ['Client Services', 'Frequently Asked Questions', 'Answers to frequent questions will be added here.'],
     search: ['The Gallery', 'Search', 'Search will work through the Shopify store.'],
     account: ['Client Services', 'My Account', 'Sign-in and order history will work through the Shopify store.'],
     bag: ['Client Services', 'Shopping Bag', 'The bag and checkout will work through the Shopify store.'],
     privacy: ['Legal', 'Privacy Policy', 'The store’s privacy policy will be shown here.'],
     terms: ['Legal', 'Terms of Service', 'The store’s terms of service will be shown here.']
   };
+  /* ---------- About the Artist: Aida's approved text (07.12.2026); the portrait comes later ---------- */
+  var ABOUT = [
+    ['Every Bead Tells a Story', [
+      'Beads Poetry Boutique was founded by Aida Dunganova, a jewelry artist based in Canada, with roots in Kyrgyzstan and a passion for transforming the smallest details into meaningful works of art.',
+      'Inspired by the harmony of colors, the rhythm of patterns, cultural heritage and the quiet elegance of contemporary design, Aida creates jewelry that brings together precision, imagination and individuality.',
+      'For her, a bead is more than a material. It is a single element of a much greater composition. Just as words become poetry, individual beads come together to create something expressive, personal and timeless.',
+      'Every piece begins with an idea. Through patience, craftsmanship and countless carefully placed beads, that idea gradually takes shape.']],
+    ['The Art of Wearing Art', [
+      'Beads Poetry Boutique was created around a simple philosophy: jewelry should be more than an accessory. It should be a reflection of individuality, a form of self-expression and a piece of art that becomes part of everyday life.',
+      'Each creation is individually handcrafted using carefully selected materials, combining traditional beadwork techniques with a contemporary aesthetic.',
+      'The collections explore different textures, geometric forms, colors and artistic influences while remaining connected through a shared appreciation for detail and craftsmanship.']],
+    ['A Gallery of Wearable Art', [
+      'Rather than presenting jewelry in a conventional online store, Beads Poetry Boutique invites visitors into a gallery.',
+      'Each hall represents a different form of jewelry. Each collection tells its own story. Each piece is presented as an individual work of art, waiting to become part of someone else’s story.',
+      'Beyond creating jewelry, Aida also shares her knowledge and techniques through Beads Poetry Studio, inspiring a growing international community of beadwork enthusiasts and artists.',
+      'Beads Poetry Boutique is the artistic expression of that journey — a space where craftsmanship, creativity and individuality meet.']]
+  ];
+  function aboutPage() {
+    return '<header class="head head--center"><p class="caps">About the Artist</p><h1>Aida Dunganova</h1><p class="head__lead">Founder &amp; Jewelry Artist</p></header><span class="rule" aria-hidden="true"></span>' +
+      '<div class="about"><figure class="about__portrait"><span class="frame frame--empty"><span class="frame__mat"><span class="frame__win">Portrait of the artist</span></span></span>' +
+      '<figcaption class="tag"><span class="tag__no">The Artist</span><span class="tag__title">Aida Dunganova</span><span class="tag__price tag__price--caps">Founder &amp; Jewelry Artist</span></figcaption></figure>' +
+      '<div class="about__text">' + ABOUT.map(function (s) { return '<h2>' + s[0] + '</h2>' + s[1].map(function (t) { return '<p>' + t + '</p>'; }).join(''); }).join('') +
+      '<div class="about__close"><p class="about__motto">Created by Hand. Worn with Meaning.</p><p class="about__place">Designed and handcrafted in Canada.</p>' +
+      '<p class="about__sign"><span>Aida Dunganova</span>Founder &amp; Jewelry Artist<br>Beads Poetry Boutique</p></div></div></div>' +
+      '<div class="info"><a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a></div>';
+  }
+
+  /* ---------- FAQ: Aida's approved text (07.12.2026), one answer open at a time ---------- */
+  function lnk(href, text) { return '<a href="' + href + '">' + text + '</a>'; }
+  var FAQ = [
+    ['Is your jewelry handmade?', ['Yes. Every piece is individually handcrafted by Aida Dunganova, the founder and jewelry artist behind Beads Poetry Boutique. Each creation reflects careful attention to detail, craftsmanship, and individuality.']],
+    ['What materials do you use?', ['Our jewelry is primarily crafted using premium Japanese Miyuki and Toho glass beads, selected crystals, and carefully chosen jewelry findings. Specific materials and finishes are listed on each product page.']],
+    ['Are your pieces ready to ship or made to order?', ['Most of our jewelry is Made to Order and individually handcrafted after your order is placed.', 'Ready-to-ship pieces are marked as In Stock, with the available quantity displayed on the product page.']],
+    ['How long does it take to create my jewelry?', ['Each made-to-order piece has an estimated Production Time specified on its product page. Please allow the indicated time for your jewelry to be handcrafted.', 'Production time does not include shipping. More intricate designs and custom orders may require additional time.']],
+    ['How do I place an order?', ['Explore our gallery, select your preferred piece, choose the available options, and proceed to checkout.', 'For personalized designs, please visit our ' + lnk('custom.html', 'Custom Orders') + ' page.']],
+    ['Do you accept custom orders?', ['Yes. We offer individually handcrafted jewelry tailored to your preferences, measurements, and personal style.', 'Please complete our ' + lnk('custom.html', 'Custom Order Form') + ' to submit your request. We will contact you to discuss the design, pricing, and estimated production time.', 'Please note that all custom and personalized orders are final sale, non-refundable, and non-exchangeable, except where required by applicable law.']],
+    ['Can I customize an existing design?', ['Yes. Depending on the design, colors, dimensions, materials, and other details may be customized.', 'Please submit a ' + lnk('custom.html', 'custom order request') + ' to discuss the available options.', 'Customized pieces are considered custom orders and are subject to our custom order policy.']],
+    ['How do I choose the correct size?', ['Please refer to our ' + lnk('measure.html', 'Measurement Guides') + ' for detailed instructions on measuring rings, bracelets, necklaces, and bands for Apple Watch.', 'Accurate measurements are especially important for individually crafted pieces.']],
+    ['What if I need help with measurements?', ['We are happy to assist you. Please ' + lnk('info.html?p=contact', 'contact us') + ' or select <em>I need help with measurements</em> when completing your ' + lnk('custom.html', 'custom order request') + '.']],
+    ['Can I order a custom band for my Apple Watch?', ['Yes. Each custom band is individually handcrafted according to your watch model, connector size, and personal measurements.', 'Please follow our dedicated ' + lnk('measure.html', 'Measurement Guide') + ' to ensure the best possible fit.', 'Custom watch bands are non-refundable and non-exchangeable, except where required by applicable law.']],
+    ['Can my custom watch band be resized?', ['If a length adjustment is required and technically possible, the adjustment itself is complimentary.', 'The customer is responsible for return shipping, reshipping, and any applicable customs duties, taxes, or additional fees.', 'Please ' + lnk('info.html?p=contact', 'contact us') + ' before sending your piece back.']],
+    ['Can I request delivery by a specific date?', ['Yes. You may indicate your preferred delivery date when submitting a ' + lnk('custom.html', 'custom order request') + '.', 'We will review your request and confirm whether the desired timeframe is achievable. Requested delivery dates are not guaranteed unless specifically confirmed.']],
+    ['Do you ship internationally?', ['We currently ship to:', '<ul><li>Canada</li><li>United States</li><li>Australia</li><li>New Zealand</li></ul>', 'For all other destinations, please ' + lnk('info.html?p=contact', 'contact us') + ' before placing an order, as shipping availability, rates, and conditions may vary.']],
+    ['How much does shipping cost?', ['Shipping costs depend on your destination and selected shipping method.', 'Available shipping rates are displayed at checkout or confirmed individually for custom orders.']],
+    ['How long does shipping take?', ['Delivery times depend on your destination, selected shipping method, and carrier.', 'Estimated delivery times are available on our ' + lnk('info.html?p=shipping', 'Shipping &amp; Returns') + ' page.', 'Please remember that production time and shipping time are separate.']],
+    ['Are customs duties and import taxes included?', ['International orders may be subject to customs duties, import taxes, brokerage fees, or other local charges.', 'Unless otherwise stated at checkout, these charges are the responsibility of the customer.']],
+    ['Can I return or exchange my jewelry?', ['Ready-made jewelry and standard catalog pieces, including standard made-to-order designs without individual customization, are eligible for return within 14 days of delivery.', 'Items must be unworn, undamaged, and returned in their original condition and packaging.', 'Custom and personalized orders are final sale and are not eligible for returns, refunds, or exchanges, except where required by applicable law.', 'Please refer to our ' + lnk('info.html?p=shipping', 'Shipping &amp; Returns') + ' policy for full details.']],
+    ['What if my jewelry needs repair?', ['Please ' + lnk('info.html?p=contact', 'contact us') + ' with your order details, a description of the issue, and photographs of the piece.', 'We will review your request and advise you on available repair options and any associated costs.']],
+    ['How should I care for my jewelry?', ['Avoid prolonged exposure to water, perfumes, cosmetics, chemicals, excessive moisture, and friction.', 'Store your jewelry separately in a clean, dry place.', 'For detailed recommendations, please visit our ' + lnk('info.html?p=care', 'Jewelry Care Guide') + '.']],
+    ['What currency are your prices displayed in?', ['Our store’s default currency is Canadian dollars (CAD). Other currencies may be available depending on your location and selected currency settings.']],
+    ['How can I contact you?', ['You can reach us through our ' + lnk('info.html?p=contact', 'Contact') + ' page, website chat, email, or official social media accounts.',
+      '<ul class="faq__contacts"><li>Email: ' + lnk('mailto:beadspoetry@gmail.com', 'beadspoetry@gmail.com') + '</li><li>Instagram: ' + lnk('https://www.instagram.com/beadspoetry.boutique/', '@beadspoetry.boutique') + '</li><li>Facebook: Beads Poetry Boutique</li></ul>']]
+  ];
+  function faqPage() {
+    return '<header class="head head--center"><p class="caps">Client Services</p><h1>Frequently Asked Questions</h1><p class="head__lead">Everything you need to know about our jewelry, custom orders, and services.</p></header><span class="rule" aria-hidden="true"></span>' +
+      '<div class="faq">' + FAQ.map(function (f, i) {
+        return '<details class="faq__item" name="faq"><summary><span class="faq__no">' + pad(i + 1) + '</span><span class="faq__q">' + f[0] + '</span><span class="faq__mark" aria-hidden="true"></span></summary>' +
+          '<div class="faq__a">' + f[1].map(function (t) { return t.charAt(0) === '<' ? t : '<p>' + t + '</p>'; }).join('') + '</div></details>';
+      }).join('') + '</div>' +
+      '<div class="info faq__end"><h2>Still have a question?</h2><p>We are always happy to assist you.</p><a class="btn" href="info.html?p=contact">Contact Us' + SVG.arrowR + '</a></div>';
+  }
+
   function renderInfo() {
     var key = INFO[q('p')] ? q('p') : 'about';
     var v = INFO[key];
     document.title = v[1] + ' | Beads Poetry Boutique';
-    $('[data-info]').innerHTML = '<header class="head head--center"><p class="caps">' + esc(v[0]) + '</p><h1>' + esc(v[1]) + '</h1></header><span class="rule" aria-hidden="true"></span>' +
+    $('[data-info]').innerHTML = key === 'about' ? aboutPage() : key === 'faq' ? faqPage() : '<header class="head head--center"><p class="caps">' + esc(v[0]) + '</p><h1>' + esc(v[1]) + '</h1></header><span class="rule" aria-hidden="true"></span>' +
       '<div class="info"><p>' + esc(v[2]) + '</p><a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a></div>';
     var nav = $('.nav a[href="info.html?p=' + key + '"]');
     if (nav) nav.setAttribute('aria-current', 'page');
@@ -687,7 +856,7 @@
         if (!input.checkValidity()) { input.setAttribute('aria-invalid', 'true'); input.focus(); toast('Please enter a valid email address'); return; }
         input.setAttribute('aria-invalid', 'false');
         f.reset();
-        toast('Thank you. You will hear about new exhibitions first.');
+        toast('Thank you. You will be the first to discover new arts.');
       });
     });
   }

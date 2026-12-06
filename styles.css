@@ -77,6 +77,7 @@ h1, h2, h3 { font-weight: 500; }
 .nav a:hover, .nav a[aria-current] { border-bottom-color: currentColor; }
 .icons { justify-self: end; display: flex; align-items: center; gap: 6px; }
 .icon-btn { position: relative; width: 40px; height: 40px; display: grid; place-items: center; background: none; border: 0; cursor: pointer; text-decoration: none; }
+.icon-btn--off { cursor: default; }
 .icon-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 .cart-count { position: absolute; top: 3px; right: 1px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--ink); color: var(--ivory); font-size: 10px; line-height: 16px; text-align: center; }
 .burger { display: none; }
@@ -94,7 +95,7 @@ h1, h2, h3 { font-weight: 500; }
 .menu__map { padding-top: 14px; }
 .menu__map .gmap { --room-min: 64px; }
 .menu__tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(var(--ink-rgb), 0.14); }
-.menu__tools a { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; text-decoration: none; }
+.menu__tools a, .menu__off { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; text-decoration: none; }
 .menu__tools svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 .menu__currency { display: flex; align-items: center; min-height: 40px; font-size: 14px; color: var(--muted); }
 
@@ -102,7 +103,7 @@ h1, h2, h3 { font-weight: 500; }
    app.js picks the 16:9 or the 9:16 photo, scales it like `cover` without distortion and writes where
    the wall starts and ends (--wall-l, --wall-r) and where the floor begins (--floor-top). Content stays on the wall. */
 .scene { position: relative; isolation: isolate; }
-.photo { height: calc(100svh - var(--header-h)); min-height: 520px; overflow: hidden; background: #D4CEC8 url('img/bg/main-desktop.jpg') 50% 75% / cover no-repeat; }
+.photo { height: calc(100svh - var(--header-h)); min-height: 520px; overflow: hidden; background: #D4CEC8 url('img/bg/main-desktop.jpg') 50% 38% / cover no-repeat; }
 @media (max-aspect-ratio: 9/10) { .photo { background-image: url('img/bg/main-mobile.jpg'); } }
 .wall { position: absolute; z-index: 2; left: var(--wall-l, 10.5%); right: var(--wall-r, 10%); top: var(--ceil, 0px); height: calc(var(--floor-top, 79%) - var(--ceil, 0px));
   display: flex; flex-direction: column; padding: clamp(22px, 6svh, 64px) clamp(16px, 4.5%, 72px) 12px; }
@@ -135,13 +136,13 @@ h1, h2, h3 { font-weight: 500; }
 /* the bevel of the mat cut throws a hairline of shadow onto the photo */
 .frame__win::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 1px 2px 3px rgba(0, 0, 0, 0.28); }
 
-.tag { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 12px 10px 13px; text-align: center;
+/* the text block sits in the middle of the plaque: plaques in a row share one height, a short name leaves no hole above the price */
+.tag { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 13px 10px 14px; text-align: center;
   background: linear-gradient(to bottom, #F7F6F4, #ECEAE6);
   box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 1px rgba(var(--ink-rgb), 0.06), 0 2px 0 #CCC6BF, 0 3px 2px rgba(var(--sh), 0.14), 0 12px 16px -8px rgba(var(--sh), 0.38); }
 .tag__no { font-size: 9px; line-height: 1.4; letter-spacing: 0.22em; text-transform: uppercase; white-space: nowrap; }
-.tag__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.3em; margin-top: 6px; font-family: var(--serif); font-weight: 500; font-size: 17px; line-height: 1.15; }
-.tag__title--one { -webkit-line-clamp: 1; min-height: 1.15em; }
-.tag__price { margin-top: auto; padding-top: 8px; font-size: 11px; letter-spacing: 0.14em; white-space: nowrap; }
+.tag__title { margin-top: 6px; font-family: var(--serif); font-weight: 500; font-size: 17px; line-height: 1.15; overflow-wrap: break-word; }
+.tag__price { padding-top: 9px; font-size: 11px; letter-spacing: 0.14em; white-space: nowrap; }
 .tag__price--caps { text-transform: uppercase; font-size: 9.5px; letter-spacing: 0.2em; }
 
 /* one card, one link: Featured Works, halls, collections and the hall plaques on The Gallery */
@@ -215,6 +216,8 @@ h1, h2, h3 { font-weight: 500; }
 /* ---------------- Main Hall: the photographed wall with two works and the title between them ---------------- */
 .mh-stage { padding-top: clamp(16px, 4svh, 44px); padding-bottom: clamp(14px, 3svh, 34px); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
 .mh-side { display: flex; justify-content: center; }
+/* Main Hall: frames 6% larger and plaques 3.5% smaller than the shared card (Aida, 07.12.2026), plaque centred under the frame */
+.mh-side .ex .tag { flex: none; width: calc((var(--w, 200px) / 1.06 - 12px) * 0.965); }
 .mh-text { display: flex; flex-direction: column; align-items: center; padding: 0 clamp(12px, 2vw, 34px); text-align: center; }
 .mh-text .caps { margin: 0 0 14px; }
 .mh-text h1 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(44px, 4.8vw, 74px); line-height: 1; white-space: nowrap; }
@@ -376,6 +379,16 @@ textarea.input { min-height: 104px; resize: vertical; }
 select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2332312F' stroke-width='1.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center / 18px; }
 .input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
 .input:disabled { opacity: 0.45; }
+/* Shipping Country / City: the list opens under the field */
+.combo { position: relative; }
+.combo__list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30; max-height: 264px; overflow-y: auto; margin: 0; padding: 6px 0; list-style: none; background: #FBFAF9;
+  box-shadow: 0 0 0 1px rgba(var(--ink-rgb), 0.16), 0 16px 30px -14px rgba(var(--sh), 0.5); }
+.combo__opt { padding: 8px 14px; font-size: 15px; line-height: 1.3; cursor: pointer; }
+.combo__opt:hover, .combo__opt[aria-selected='true'] { background: rgba(var(--ink-rgb), 0.08); }
+.combo__sep { height: 1px; margin: 6px 14px; background: rgba(var(--ink-rgb), 0.16); }
+.combo__empty { padding: 8px 14px; font-style: italic; color: var(--muted); }
+.is-help [data-measure] .req { display: none; }
+.thanks .thanks__sign { font-family: var(--serif); font-style: italic; font-size: 19px; }
 .input[aria-invalid='true'] { border-color: #8A3B2E; }
 .field__err { min-height: 0; font-size: 12.5px; color: #8A3B2E; }
 .check { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
@@ -451,6 +464,42 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
 .info p { font-family: var(--serif); font-weight: 500; font-size: 19px; line-height: 1.45; }
 .info .btn { margin-top: 10px; }
 
+/* About the Artist: the portrait hangs like a work, the text reads beside it */
+.about { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 600px); gap: clamp(32px, 5vw, 72px); justify-content: center; align-items: start; margin-top: 30px; text-align: left; }
+.about__portrait { position: sticky; top: calc(var(--header-h) + 24px); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.about__portrait .frame { --fw: 9px; --matp: 22px; --ratio: 4 / 5; }
+.about__portrait .tag { width: calc(100% - 28px); }
+.about__text h2 { margin: 38px 0 12px; font-family: var(--serif); font-weight: 500; font-size: clamp(25px, 2.2vw, 30px); line-height: 1.2; }
+.about__text h2:first-child { margin-top: 0; }
+.about__text p { margin: 0 0 14px; font-family: var(--serif); font-weight: 500; font-size: 19px; line-height: 1.5; }
+.about__close { margin-top: 40px; padding-top: 30px; border-top: 1px solid rgba(var(--ink-rgb), 0.16); text-align: center; }
+.about__close .about__motto { margin: 0; font-style: italic; font-size: clamp(23px, 2vw, 27px); }
+.about__close .about__place { margin: 4px 0 22px; font-family: var(--sans); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; }
+.about__close .about__sign { margin: 0; font-family: var(--sans); font-weight: 400; font-size: 13px; line-height: 1.6; letter-spacing: 0.04em; }
+.about__sign span { display: block; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 24px; letter-spacing: 0; }
+.about + .info { margin-top: 36px; }
+
+/* FAQ: a quiet accordion, one answer open at a time */
+.faq { max-width: 760px; margin: 28px auto 0; border-top: 1px solid rgba(var(--ink-rgb), 0.16); text-align: left; }
+.faq__item { border-bottom: 1px solid rgba(var(--ink-rgb), 0.16); }
+.faq__item summary { display: grid; grid-template-columns: 36px minmax(0, 1fr) 16px; align-items: baseline; gap: 12px; padding: 17px 4px; cursor: pointer; list-style: none; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__no { font-size: 11px; letter-spacing: 0.18em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.faq__q { font-family: var(--serif); font-weight: 500; font-size: 21px; line-height: 1.25; }
+.faq__item summary:hover .faq__q { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.faq__mark { position: relative; width: 14px; height: 14px; align-self: center; }
+.faq__mark::before, .faq__mark::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; transition: transform 0.25s var(--ease); }
+.faq__mark::after { transform: rotate(90deg); }
+.faq__item[open] .faq__mark::after { transform: rotate(0deg); }
+.faq__a { padding: 0 32px 20px 52px; }
+.faq__a p, .faq__a li { font-size: 16px; line-height: 1.6; }
+.faq__a p { margin: 0 0 10px; }
+.faq__a ul { margin: 0 0 10px; padding-left: 20px; }
+.faq__a a, .about__text a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.faq__end { margin-top: 40px; }
+.faq__end h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(25px, 2.2vw, 30px); }
+.faq__end p { margin: 4px 0 14px; }
+
 /* ---------------- footer ---------------- */
 .site-footer { background: var(--graphite); color: #ECEBE8; padding: 60px clamp(20px, 6vw, 110px) 30px; }
 .site-footer a { color: inherit; text-decoration: none; }
@@ -469,6 +518,8 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
 .social { display: flex; gap: 10px; margin-top: 14px; }
 .social__btn { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(236, 235, 232, 0.35); }
 .social__btn:hover { background: rgba(236, 235, 232, 0.1); }
+.social__btn--off { opacity: 0.55; cursor: default; }
+.social__btn--off:hover { background: none; }
 .social__btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 .site-footer__base { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(236, 235, 232, 0.16); font-size: 13px; color: rgba(236, 235, 232, 0.75); }
 .currency select { min-height: 36px; padding: 0 10px; background: transparent; border: 1px solid rgba(236, 235, 232, 0.35); color: #ECEBE8; font-size: 13px; }
@@ -554,6 +605,12 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
 @media (max-width: 760px) {
   :root { --header-h: 58px; }
   .caps { letter-spacing: 0.16em; }
+  .about { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 22px; }
+  .about__portrait { position: static; width: min(250px, 68vw); margin: 0 auto; }
+  .about__text p { font-size: 18px; }
+  .faq__item summary { grid-template-columns: 26px minmax(0, 1fr) 14px; gap: 10px; padding: 15px 2px; }
+  .faq__q { font-size: 19px; }
+  .faq__a { padding: 0 4px 18px 38px; }
   .site-header__inner { padding: 0 8px; gap: 8px; }
   .logo img { height: 40px; }
   .icons { gap: 0; }
