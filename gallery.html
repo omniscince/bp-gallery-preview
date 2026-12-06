@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=56b3d909">
+<link rel="stylesheet" href="styles.css?v=2f470388">
 </head>
 <body data-page="gallery">
 <a class="skip" href="#main">Skip to content</a>
@@ -56,19 +56,19 @@
   </div>
 </dialog>
 <main id="main">
-<section class="scene hall gallery-page" data-shell data-arches data-lamps="6" aria-labelledby="g-title">
-  <div class="hall__inner gallery-split">
-    <div class="gallery-split__map">
-      <header class="head"><div class="head__main"><p class="caps">Permanent Exhibition</p><h1 id="g-title">The Gallery</h1></div></header>
-      <p class="gallery-split__lead">Seven halls, one for each kind of jewelry. Choose a room on the plan or walk along the halls.</p>
-      <div data-map-gallery></div>
+<section class="scene photo hall gallery-page" data-shell="photo" aria-labelledby="g-title">
+  <div class="wall" data-halls>
+    <header class="head"><div class="head__main"><p class="caps">Permanent Exhibition</p><h1 id="g-title">The Gallery</h1><span class="rule" aria-hidden="true"></span></div>
+      <div class="head__tag"><i aria-hidden="true"></i><p>Seven halls, one for each kind of jewelry.</p></div></header>
+    <div class="gallery-split">
+      <div class="gallery-split__map" data-map-gallery></div>
+      <div class="gallery-split__halls" data-portals></div>
     </div>
-    <div class="gallery-split__halls" data-portals></div>
   </div>
   <nav class="wayfind" aria-label="Wayfinding">
-    <a class="waylink" href="index.html"><svg class="arrow-l" viewBox="0 0 22 9" aria-hidden="true"><path d="M22 4.5H1M5 1L1 4.5 5 8"/></svg><span>Main Hall</span></a>
-    <a class="waylink wayfind__map" href="collections.html"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="1.5" width="5" height="5"/><rect x="9.5" y="1.5" width="5" height="5"/><rect x="1.5" y="9.5" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/></svg><span>Collections</span></a>
-    <a class="waylink" href="hall.html?h=bracelets"><span class="wf-full">Hall 01 — Bracelets</span><span class="wf-short">Hall 01</span><svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></a>
+    <a class="btn btn--sm" href="index.html"><svg class="arrow-l" viewBox="0 0 22 9" aria-hidden="true"><path d="M22 4.5H1M5 1L1 4.5 5 8"/></svg><span>Main Hall</span></a>
+    <a class="btn btn--sm" href="collections.html"><span>Collections</span></a>
+    <a class="btn btn--sm" href="hall.html?h=bracelets"><span class="wf-full">Hall 01 — Bracelets</span><span class="wf-short">Hall 01</span><svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></a>
   </nav>
 </section>
 </main>
@@ -78,7 +78,7 @@
     <form class="news" data-news novalidate>
       <label class="sr-only" for="news-email">Email address</label>
       <input id="news-email" type="email" placeholder="Your email address" autocomplete="email" required>
-      <button type="submit" class="btn btn--light">Subscribe</button>
+      <button type="submit" class="btn">Subscribe</button>
     </form>
   </div>
   <div class="site-footer__grid">
@@ -86,7 +86,7 @@
       <h3 class="caps">The Gallery</h3>
       <ul>
         <li><a href="index.html">Main Hall</a></li>
-        <li><a href="gallery.html">Gallery Map</a></li>
+        <li><a href="gallery.html">Boutique Map</a></li>
         <li><a href="collections.html">Collections</a></li>
       </ul>
     </div>
@@ -121,7 +121,7 @@
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=56b3d909"></script>
-<script src="app.js?v=56b3d909" defer></script>
+<script src="data.js?v=2f470388"></script>
+<script src="app.js?v=2f470388" defer></script>
 </body>
 </html>

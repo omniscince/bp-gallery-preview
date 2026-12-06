@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=56b3d909">
+<link rel="stylesheet" href="styles.css?v=2f470388">
 </head>
 <body data-page="collections">
 <a class="skip" href="#main">Skip to content</a>
@@ -56,12 +56,12 @@
   </div>
 </dialog>
 <main id="main">
-<section class="scene hall" data-shell data-arches data-lamps="6">
-  <div class="hall__inner" data-collections></div>
+<section class="scene photo hall" data-shell="photo">
+  <div class="wall" data-collections></div>
   <nav class="wayfind" aria-label="Wayfinding">
-    <a class="waylink" href="index.html"><svg class="arrow-l" viewBox="0 0 22 9" aria-hidden="true"><path d="M22 4.5H1M5 1L1 4.5 5 8"/></svg><span>Main Hall</span></a>
-    <button type="button" class="waylink wayfind__map" data-map><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5l4-1.5 5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5z"/><path d="M5.5 2v10.5M10.5 3.5V14"/></svg><span>Gallery Map</span></button>
-    <a class="waylink" href="gallery.html"><span>The Gallery</span><svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></a>
+    <a class="btn btn--sm" href="index.html"><svg class="arrow-l" viewBox="0 0 22 9" aria-hidden="true"><path d="M22 4.5H1M5 1L1 4.5 5 8"/></svg><span>Main Hall</span></a>
+    <button type="button" class="btn btn--sm" data-map><span class="wf-full">Boutique Map</span><span class="wf-short">Map</span></button>
+    <a class="btn btn--sm" href="gallery.html"><span>The Gallery</span><svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></a>
   </nav>
 </section>
 </main>
@@ -71,7 +71,7 @@
     <form class="news" data-news novalidate>
       <label class="sr-only" for="news-email">Email address</label>
       <input id="news-email" type="email" placeholder="Your email address" autocomplete="email" required>
-      <button type="submit" class="btn btn--light">Subscribe</button>
+      <button type="submit" class="btn">Subscribe</button>
     </form>
   </div>
   <div class="site-footer__grid">
@@ -79,7 +79,7 @@
       <h3 class="caps">The Gallery</h3>
       <ul>
         <li><a href="index.html">Main Hall</a></li>
-        <li><a href="gallery.html">Gallery Map</a></li>
+        <li><a href="gallery.html">Boutique Map</a></li>
         <li><a href="collections.html">Collections</a></li>
       </ul>
     </div>
@@ -114,7 +114,7 @@
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=56b3d909"></script>
-<script src="app.js?v=56b3d909" defer></script>
+<script src="data.js?v=2f470388"></script>
+<script src="app.js?v=2f470388" defer></script>
 </body>
 </html>
