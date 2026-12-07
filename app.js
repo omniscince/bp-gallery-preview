@@ -810,7 +810,7 @@
   ];
   function aboutPage() {
     return '<header class="head head--center"><p class="caps">About the Artist</p><h1>Aida Dunganova</h1><p class="head__lead">Founder &amp; Jewelry Artist</p></header><span class="rule" aria-hidden="true"></span>' +
-      '<div class="about"><figure class="about__portrait"><span class="frame frame--empty"><span class="frame__mat"><span class="frame__win">Portrait of the artist</span></span></span>' +
+      '<div class="about"><figure class="about__portrait"><span class="frame"><span class="frame__mat"><span class="frame__win" style="--pos: 50% 30%"><img src="img/about/aida-dunganova.jpg" width="851" height="1280" alt="Aida Dunganova, founder and jewelry artist of Beads Poetry Boutique"></span></span></span>' +
       '<figcaption class="tag"><span class="tag__no">The Artist</span><span class="tag__title">Aida Dunganova</span><span class="tag__price tag__price--caps">Founder &amp; Jewelry Artist</span></figcaption></figure>' +
       '<div class="about__text">' + ABOUT.map(function (s) { return '<h2>' + s[0] + '</h2>' + s[1].map(function (t) { return '<p>' + t + '</p>'; }).join(''); }).join('') +
       '<div class="about__close"><p class="about__motto">Created by Hand. Worn with Meaning.</p><p class="about__place">Designed and handcrafted in Canada.</p>' +
