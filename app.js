@@ -873,6 +873,14 @@
   else if (page === 'custom') renderCustom();
   else if (page === 'measure') renderMeasure();
   else if (page === 'info') renderInfo();
+  /* photographs that are still on their way wait invisible and fade in, so a mat is never seen popping */
+  $$('.frame__win img').forEach(function (img) {
+    if (img.complete || reduce) return;
+    img.classList.add('is-wait');
+    function show() { img.classList.remove('is-wait'); }
+    img.addEventListener('load', show, { once: true });
+    img.addEventListener('error', show, { once: true });
+  });
   setupMenu(cur);
   setupPhotos();
   setupNews();
