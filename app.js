@@ -136,7 +136,11 @@
     var W = scene.clientWidth, H = scene.clientHeight;
     var b = W / H < 0.9 ? BG.tall : BG.wide;
     var s = Math.max(W / b.w, H / b.h), oy;
-    if (phone.matches) {
+    if (phone.matches && $('[data-main]', scene)) {
+      /* Main Hall on a phone: the whole 9:16 photo; the scene has the photo's own proportions (CSS) */
+      s = W / b.w;
+      oy = 0;
+    } else if (phone.matches) {
       /* a phone has no height to spare: the wall fills the screen from the top, the floor is a strip for the buttons.
          The photo is only scaled up evenly (never stretched) and the ceiling goes off the top. */
       var F = $('.wayfind', scene) ? 66 : Math.round(H * 0.16);
@@ -780,7 +784,12 @@
     account: ['Client Services', 'My Account', 'Sign-in and order history will work through the Shopify store.'],
     bag: ['Client Services', 'Shopping Bag', 'The bag and checkout will work through the Shopify store.'],
     privacy: ['Legal', 'Privacy Policy', 'The store’s privacy policy will be shown here.'],
-    terms: ['Legal', 'Terms of Service', 'The store’s terms of service will be shown here.']
+    returns: ['Legal', 'Returns & Repairs', 'The store’s returns and repairs policy will be shown here.'],
+    terms: ['Legal', 'Terms of Service', 'The store’s terms of service will be shown here.',
+      '<section class="info__sec" id="ip"><h2>Intellectual Property &amp; Copyright</h2>' +
+      '<p>&copy; 2026 Beads Poetry Boutique. All rights reserved.</p>' +
+      '<p>Unauthorized use or reproduction of protected website content, design elements, logos, and images is prohibited.</p>' +
+      '<p>The full text of this section comes from the Terms of Service in the Shopify store.</p></section>']
   };
   /* ---------- About the Artist: Aida's approved text (07.12.2026); the portrait comes later ---------- */
   var ABOUT = [
@@ -849,7 +858,10 @@
     var v = INFO[key];
     document.title = v[1] + ' | Beads Poetry Boutique';
     $('[data-info]').innerHTML = key === 'about' ? aboutPage() : key === 'faq' ? faqPage() : '<header class="head head--center"><p class="caps">' + esc(v[0]) + '</p><h1>' + esc(v[1]) + '</h1></header><span class="rule" aria-hidden="true"></span>' +
-      '<div class="info"><p>' + esc(v[2]) + '</p><a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a></div>';
+      '<div class="info"><p>' + esc(v[2]) + '</p>' + (v[3] || '') + '<a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a></div>';
+    /* the page is written by script, so a link to a section (#ip) is followed once it exists */
+    var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target) requestAnimationFrame(function () { target.scrollIntoView(); });
     var nav = $('.nav a[href="info.html?p=' + key + '"]');
     if (nav) nav.setAttribute('aria-current', 'page');
   }

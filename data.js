@@ -16,7 +16,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "Handcrafted Persian Mosaic bracelet, created using the peyote stitch technique with high-quality Japanese Miyuki Delica beads, including silk satin and gold-plated beads.\nThe bracelet features an intricate Persian-inspired geometric pattern in deep blue, turquoise, and gold tones, finished with stainless steel hardware for durability and comfort.\nTechnique: Peyote stitch\nMaterials: Miyuki Delica glass beads, silk satin beads, gold-plated beads\nHardware: Stainless steel\nWidth: 3.8 cm (1.5 inches)\nProduction time: 3–5 weeks",
+   "desc": "Handcrafted Persian Mosaic bracelet, created using the peyote stitch technique with high-quality Japanese Miyuki Delica beads, including silk satin and gold-plated beads.\nThe bracelet features an intricate Persian-inspired geometric pattern in deep blue, turquoise, and gold tones, finished with stainless steel hardware for durability and comfort.\nTechnique: Peyote stitch\nMaterials: Miyuki Delica glass beads, silk satin beads, gold-plated beads\nHardware: Stainless steel\nWidth: 3.8 cm (1.5 inches)\nProduction time: 21–35 days",
    "imgs": [
     "img/p/persian-mosaic-wide-beaded-bracelet-0.webp",
     "img/p/persian-mosaic-wide-beaded-bracelet-1.webp",
@@ -48,7 +48,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A bold, sculptural jewelry duo featuring a matching handcrafted bracelet and ring.\nInspired by the distinctive shape of a dragon's spine, the set features dimensional beadwork with a striking textured silhouette, woven bead by bead.\nMaterials: Japanese glass beads, premium Japanese seed beads, stainless steel clasp\nMade to order: approximately 2–4 weeks",
+   "desc": "A bold, sculptural jewelry duo featuring a matching handcrafted bracelet and ring.\nInspired by the distinctive shape of a dragon's spine, the set features dimensional beadwork with a striking textured silhouette, woven bead by bead.\nMaterials: Japanese glass beads, premium Japanese seed beads, stainless steel clasp\nMade to order: approximately 14–28 days",
    "imgs": [
     "img/p/dragon-spine-set-beaded-bracelet-ring-0.webp",
     "img/p/dragon-spine-set-beaded-bracelet-ring-1.webp",
@@ -70,7 +70,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A wide statement bracelet and matching earrings, united by violet iridescent reflections that shift between deep purple, sapphire blue, and golden highlights.\nTechnique: Peyote stitch\nMaterials: Japanese Miyuki Hexagon Cut Glass Beads\nBracelet width: approximately 2.5 cm\nProduction time: 3–5 weeks",
+   "desc": "A wide statement bracelet and matching earrings, united by violet iridescent reflections that shift between deep purple, sapphire blue, and golden highlights.\nTechnique: Peyote stitch\nMaterials: Japanese Miyuki Hexagon Cut Glass Beads\nBracelet width: approximately 2.5 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/purple-iridescent-handmade-jewelry-set-miyuki-be-0.webp"
    ]
@@ -88,7 +88,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "Inspired by the markings of the coral aspid, this piece transforms from a necklace into a statement bracelet.\nBeaded crochet rope with premium Japanese glass beads on a stainless steel memory wire core.\nProduction time: 4–5 weeks",
+   "desc": "Inspired by the markings of the coral aspid, this piece transforms from a necklace into a statement bracelet.\nBeaded crochet rope with premium Japanese glass beads on a stainless steel memory wire core.\nProduction time: 28–35 days",
    "imgs": [
     "img/p/coral-asp-transformer-necklace-bracelet-0.webp",
     "img/p/coral-asp-transformer-necklace-bracelet-1.webp",
@@ -124,7 +124,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A clean geometric grid-inspired design with an iridescent finish that shifts in the light.\nTechnique: Peyote stitch\nMaterials: Japanese Miyuki Delica glass beads\nWidth: 1.7 cm\nProduction time: 3–5 weeks",
+   "desc": "A clean geometric grid-inspired design with an iridescent finish that shifts in the light.\nTechnique: Peyote stitch\nMaterials: Japanese Miyuki Delica glass beads\nWidth: 1.7 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/gridline-iridescent-beaded-bracelet-0.webp",
     "img/p/gridline-iridescent-beaded-bracelet-1.webp",
@@ -156,7 +156,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "Two bracelets, a ring, and earrings, united by warm golden tones and distinctive Picasso series beads.\nTechnique: Peyote stitch\nMaterials: Japanese glass beads, Picasso series beads, gold plated beads\nProduction time: 4–5 weeks",
+   "desc": "Two bracelets, a ring, and earrings, united by warm golden tones and distinctive Picasso series beads.\nTechnique: Peyote stitch\nMaterials: Japanese glass beads, Picasso series beads, gold plated beads\nProduction time: 28–35 days",
    "imgs": [
     "img/p/golden-picasso-set-handmade-luxury-beaded-jewelr-0.webp",
     "img/p/golden-picasso-set-handmade-luxury-beaded-jewelr-1.webp",
@@ -211,7 +211,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A smooth rope structure, lightweight, flexible and comfortable to wear.\nTechnique: Beaded crochet rope\nMaterials: Japanese glass beads\nProduction time: 4–5 weeks",
+   "desc": "A smooth rope structure, lightweight, flexible and comfortable to wear.\nTechnique: Beaded crochet rope\nMaterials: Japanese glass beads\nProduction time: 28–35 days",
    "imgs": [
     "img/p/elegant-rope-bracelet-handmade-beaded-crochet-br-0.webp",
     "img/p/elegant-rope-bracelet-handmade-beaded-crochet-br-1.webp"
@@ -243,7 +243,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A choker and matching earrings, united by the clover motif and a black and gold palette.\nTechnique: Peyote stitch\nMaterials: opaque black Miyuki Delica beads, gold-plated Toho beads\nChoker length: 40 cm + 5 cm extender\nProduction time: 4–5 weeks",
+   "desc": "A choker and matching earrings, united by the clover motif and a black and gold palette.\nTechnique: Peyote stitch\nMaterials: opaque black Miyuki Delica beads, gold-plated Toho beads\nChoker length: 40 cm + 5 cm extender\nProduction time: 28–35 days",
    "imgs": [
     "img/p/clover-series-black-gold-set-handmade-beaded-jew-0.webp",
     "img/p/clover-series-black-gold-set-handmade-beaded-jew-1.webp",
@@ -291,7 +291,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A pendant, bracelet, and earrings, united by a graphic rhythm and a timeless noir aesthetic.\nTechnique: Peyote stitch\nMaterials: gold plated and satin silk Miyuki Delica beads\nProduction time: 3–5 weeks",
+   "desc": "A pendant, bracelet, and earrings, united by a graphic rhythm and a timeless noir aesthetic.\nTechnique: Peyote stitch\nMaterials: gold plated and satin silk Miyuki Delica beads\nProduction time: 21–35 days",
    "imgs": [
     "img/p/trinity-noir-set-0.webp",
     "img/p/trinity-noir-set-1.webp",
@@ -366,7 +366,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A sculptural pairing of a bracelet and ring, inspired by fluid movement and rhythmic form.\nTechnique: Peyote stitch\nMaterials: Japanese glass beads, gold plated beads, sterling silver plated beads\nProduction time: 3–5 weeks",
+   "desc": "A sculptural pairing of a bracelet and ring, inspired by fluid movement and rhythmic form.\nTechnique: Peyote stitch\nMaterials: Japanese glass beads, gold plated beads, sterling silver plated beads\nProduction time: 21–35 days",
    "imgs": [
     "img/p/the-wave-set-0.webp",
     "img/p/the-wave-set-1.webp",
@@ -431,7 +431,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "Clean geometry and balanced proportions, an elegant everyday statement.\nMaterials: Japanese glass beads\nSize: 1.3 × 1.3 cm\nProduction time: 3–5 weeks",
+   "desc": "Clean geometry and balanced proportions, an elegant everyday statement.\nMaterials: Japanese glass beads\nSize: 1.3 × 1.3 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/clover-series-earrings-shape-ii-0.webp",
     "img/p/clover-series-earrings-shape-ii-1.webp"
@@ -463,7 +463,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "Clean geometry and balanced proportions, an elegant everyday statement.\nMaterials: Japanese glass beads\nSize: 1 × 1 cm\nProduction time: 3–5 weeks",
+   "desc": "Clean geometry and balanced proportions, an elegant everyday statement.\nMaterials: Japanese glass beads\nSize: 1 × 1 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/clover-series-earrings-shape-i-0.webp"
    ]
@@ -482,7 +482,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "Matte black Miyuki Delica beads and 24k gold-plated Miyuki beads in a geometric silhouette.\nLength: 2.9 cm, width: 2.0 cm\nProduction time: 3–5 weeks",
+   "desc": "Matte black Miyuki Delica beads and 24k gold-plated Miyuki beads in a geometric silhouette.\nLength: 2.9 cm, width: 2.0 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/classic-noir-earrings-0.webp"
    ]
@@ -517,7 +517,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "Matte black Miyuki Delica beads with gold-plated Miyuki beads: clean lines and a timeless black-and-gold contrast.\nWidth: 1.7 cm\nProduction time: 3–5 weeks",
+   "desc": "Matte black Miyuki Delica beads with gold-plated Miyuki beads: clean lines and a timeless black-and-gold contrast.\nWidth: 1.7 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/classic-noir-bracelet-0.webp"
    ]
@@ -546,7 +546,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A structured grid-style weave with satin silver and subtle gold accents.\nTechnique: Peyote stitch\nMaterials: Japanese Miyuki Delica glass beads\nWidth: 1.8 cm\nProduction time: 3–5 weeks",
+   "desc": "A structured grid-style weave with satin silver and subtle gold accents.\nTechnique: Peyote stitch\nMaterials: Japanese Miyuki Delica glass beads\nWidth: 1.8 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/gridline-sand-bracelet-0.webp"
    ]
@@ -582,7 +582,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "Deep wine tones with satin silver accents and refined gold details.\nMaterials: Japanese Miyuki Delica glass beads\nWidth: 1.8 cm\nProduction time: 3–5 weeks",
+   "desc": "Deep wine tones with satin silver accents and refined gold details.\nMaterials: Japanese Miyuki Delica glass beads\nWidth: 1.8 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/gridline-wine-bracelet-0.webp"
    ]
@@ -612,7 +612,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A statement ring in deep wine tones with satin silver accents and gold details.\nMaterials: Japanese Miyuki Delica glass beads\nWidth: 1.3 cm\nProduction time: 3–5 weeks",
+   "desc": "A statement ring in deep wine tones with satin silver accents and gold details.\nMaterials: Japanese Miyuki Delica glass beads\nWidth: 1.3 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/gridline-wine-ring-0.webp"
    ]
@@ -632,7 +632,7 @@ window.BP = {
      ]
     }
    ],
-   "desc": "A structured weave with a soft, luminous gold tone.\nTechnique: Peyote stitch\nMaterials: Miyuki Delica silk satin beads, gold-plated beads\nWidth: 3.5 cm\nProduction time: 3–5 weeks",
+   "desc": "A structured weave with a soft, luminous gold tone.\nTechnique: Peyote stitch\nMaterials: Miyuki Delica silk satin beads, gold-plated beads\nWidth: 3.5 cm\nProduction time: 21–35 days",
    "imgs": [
     "img/p/golden-honeycomb-bracelet-0.webp",
     "img/p/golden-honeycomb-bracelet-1.webp",
