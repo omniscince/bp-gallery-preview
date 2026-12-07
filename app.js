@@ -6,6 +6,27 @@
 (function () {
   'use strict';
   var BP = window.BP;
+  /* In the Shopify theme the layout sets window.BP_SHOP (routes, asset folder, cart, currency) and builds window.BP from
+     the store's own products; window.BP_PAGE / window.BP_Q stand in for body[data-page] and the query string. */
+  var SHOP = window.BP_SHOP || null;
+  function asset(path) { return SHOP ? SHOP.assets + path.split('/').pop() : path; }
+  if (SHOP) {
+    /* Shopify descriptions arrive as text with §§ where paragraphs and line breaks were; weeks become days (x7) so every
+       piece shows production time in days, and a production_time metafield wins over the description */
+    var dec = document.createElement('textarea');
+    var weeks = function (s) {
+      return s.replace(/(\d+)\s*[–-]\s*(\d+)\s*weeks?/gi, function (m, a, b) { return a * 7 + '–' + b * 7 + ' days'; })
+        .replace(/(\d+)\s*weeks?/gi, function (m, a) { return a * 7 + ' days'; });
+    };
+    Object.keys(BP.products).forEach(function (h) {
+      var p = BP.products[h];
+      dec.innerHTML = p.desc || '';
+      var lines = dec.value.split('§§').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean).map(weeks);
+      if (p.made) lines = lines.filter(function (l) { return !/production time|made to order|approximately/i.test(l); }).concat('Production time: ' + weeks(p.made));
+      p.desc = lines.join('\n');
+      if (!p.imgs.length) p.imgs = [asset('img/plaster.svg')];
+    });
+  }
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phone = window.matchMedia('(max-width: 760px)');
   document.documentElement.classList.add('js');
@@ -29,7 +50,11 @@
   ];
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   /* curated collections come from the store's collections, minus "New Works" */
-  var COLLECTIONS = BP.rooms.filter(function (r) { return r.id !== 'new'; }).map(function (r, i) {
+  BP.rooms.forEach(function (r) { r.items = r.items.filter(function (h) { return BP.products[h]; }); });
+  /* a Shopify collection page outside the chosen list still opens as a collection hall */
+  if (SHOP && window.BP_COLL && !BP.rooms.some(function (r) { return r.id === window.BP_COLL.id; })) BP.rooms.push(window.BP_COLL);
+  window.BP_COLL && (window.BP_COLL.items = window.BP_COLL.items.filter(function (h) { return BP.products[h]; }));
+  var COLLECTIONS = BP.rooms.filter(function (r) { return r.id !== 'new' && r.items.length; }).map(function (r, i) {
     var name = r.title.replace(/ Collection$/, '');
     return { slug: r.id, num: pad(i + 1), title: name, full: (/^The /.test(name) ? '' : 'The ') + name + ' Collection', text: r.text, items: r.items };
   });
@@ -58,14 +83,14 @@
   /* ---------- helpers ---------- */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad3(n) { return ('00' + n).slice(-3); }
-  function money(n) { return '$' + Number(n).toFixed(2) + ' CAD'; }
+  function money(n) { return '$' + Number(n).toFixed(2) + ' ' + (SHOP && SHOP.currency ? SHOP.currency : 'CAD'); }
   function short(t) { return t.split(' – ')[0].split(' — ')[0].split(' | ')[0]; }
   function plain(t) { return short(t).replace(/\b(Beaded|Handmade)\s+/g, ''); }
   function price(p) { return (p.varies ? 'From ' : '') + money(p.price); }
   function pieces(n) { return n + (n === 1 ? ' Piece' : ' Pieces'); }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-  function q(name) { return new URLSearchParams(location.search).get(name); }
+  function q(name) { var v = new URLSearchParams(location.search).get(name); return v !== null ? v : ((window.BP_Q || {})[name] || null); }
   function hallName(h) { return 'Hall ' + h.num + ' — ' + h.title; }
 
   var SVG = {
@@ -105,6 +130,7 @@
   function exhibit(handle, opts) {
     opts = opts || {};
     var p = products[handle];
+    if (!p) return '';
     return card('exhibit.html?p=' + handle + (opts.from ? '&from=' + opts.from : ''), frame(p.imgs[0], short(p.t), { eager: opts.eager, pos: POS[handle] }),
       'Art No. ' + pad3(p.no), plain(p.t), price(p));
   }
@@ -129,8 +155,8 @@
   /* ---------- the photographed wall: Aida's 16:9 and 9:16 photos, scaled like `cover`, never distorted ----------
      l/r: the wall's inner edges, floor: the top of the skirting, ceil: the underside of the soffit (photo pixels) */
   var BG = {
-    wide: { src: 'img/bg/main-desktop.jpg', w: 1280, h: 720, l: 131, r: 1151, floor: 570, ceil: 92 },
-    tall: { src: 'img/bg/main-mobile.jpg', w: 720, h: 1280, l: 88, r: 632, floor: 922, ceil: 175 }
+    wide: { src: asset('img/bg/main-desktop.jpg'), w: 1280, h: 720, l: 131, r: 1151, floor: 570, ceil: 92 },
+    tall: { src: asset('img/bg/main-mobile.jpg'), w: 720, h: 1280, l: 88, r: 632, floor: 922, ceil: 175 }
   };
   function placePhoto(scene) {
     var W = scene.clientWidth, H = scene.clientHeight;
@@ -368,12 +394,21 @@
 
   /* ---------- Main Hall ---------- */
   function renderMainHall() {
-    $$('[data-hang]').forEach(function (el) { el.innerHTML = exhibit(el.getAttribute('data-hang'), { eager: true }); });
+    var hung = $$('[data-hang]').map(function (el) { return el.getAttribute('data-hang'); });
+    $$('[data-hang]').forEach(function (el) {
+      var h = el.getAttribute('data-hang');
+      if (!products[h]) h = Object.keys(products).filter(function (k) { return hung.indexOf(k) < 0; })[0];  /* a renamed or deleted work: hang another */
+      if (h) { hung.push(h); el.innerHTML = exhibit(h, { eager: true }); }
+    });
+    /* a side with nothing to hang keeps its place empty, so the title stays centred */
     var m = $('[data-map-home]');
     if (m) m.innerHTML = gmap('main');
     var f = $('[data-featured]');
     if (f) {
-      var picks = ['golden-honeycomb-bracelet', 'clover-series-black-gold-set-handmade-beaded-jewelry', 'gridline-iridescent-beaded-bracelet', 'golden-picasso-set-handmade-luxury-beaded-jewelry-set', 'coral-asp-transformer-necklace-bracelet'];
+      var picks = (window.BP_FEATURED && window.BP_FEATURED.length ? window.BP_FEATURED :
+        ['golden-honeycomb-bracelet', 'clover-series-black-gold-set-handmade-beaded-jewelry', 'gridline-iridescent-beaded-bracelet', 'golden-picasso-set-handmade-luxury-beaded-jewelry-set', 'coral-asp-transformer-necklace-bracelet'])
+        .filter(function (h) { return products[h]; });
+      if (!picks.length) picks = Object.keys(products).slice(0, 5);
       f.innerHTML = rail(picks.map(function (h) { return exhibit(h); }).join(''), 'Featured works', picks.length);
       setupRail($('.gallery-wall', f));
     }
@@ -396,7 +431,7 @@
     var v;
     if (c) {
       var ci = COLLECTIONS.indexOf(c), nc = COLLECTIONS[ci + 1];
-      var navC = $('.nav a[href="collections.html"]'), navG = $('.nav a[aria-current]');
+      var navC = $('.nav [data-nav="collections"]'), navG = $('.nav a[aria-current]');
       if (navG) navG.removeAttribute('aria-current');
       if (navC) navC.setAttribute('aria-current', 'page');
       v = { label: 'Collection ' + c.num, title: c.full, tag: c.text, here: null,
@@ -441,7 +476,7 @@
   }
 
   /* ---------- cart and toast (prototype only) ---------- */
-  function cartCount() { return Number(localStorage.getItem('bp-cart') || 0); }
+  function cartCount() { return SHOP ? Number(SHOP.cartCount || 0) : Number(localStorage.getItem('bp-cart') || 0); }
   function paintCart() { $$('[data-cart-count]').forEach(function (el) { var n = cartCount(); el.textContent = n; el.hidden = n === 0; }); }
   function toast(msg) {
     var t = $('.toast');
@@ -457,7 +492,7 @@
     return 'bracelets';
   }
   function renderExhibit() {
-    var handle = products[q('p')] ? q('p') : byHall.bracelets[0];
+    var handle = products[q('p')] ? q('p') : (byHall.bracelets[0] || Object.keys(products)[0]);
     var p = products[handle];
     var hall = hallOf(p.hall);
     var coll = p.coll ? collOf(p.coll) : null;
@@ -540,7 +575,31 @@
       });
     });
     var form = $('[data-buy]', host);
-    function add() { localStorage.setItem('bp-cart', cartCount() + 1); paintCart(); toast(short(p.t) + ' added to your bag'); }
+    function variant() {
+      var vals = p.opts.map(function (o, oi) { var c = $('input[name="o' + oi + '"]:checked', form); return c ? c.value : o.v[0]; });
+      return (p.variants || []).filter(function (v) { return vals.every(function (x, k) { return v.o[k] === x; }); })[0] || (p.variants || [])[0];
+    }
+    var buyBtns = [$('.ep-buy .btn--dark', host), $('.buybar .btn', host)];
+    function paintBuy() {
+      if (!SHOP) return;
+      var v = variant(), ok = !!(v && v.a);
+      buyBtns.forEach(function (b) { b.disabled = !ok; b.textContent = ok ? 'Add to Cart' : 'Sold Out'; });
+    }
+    form.addEventListener('change', paintBuy);
+    paintBuy();
+    var busy = false;
+    function add() {
+      if (!SHOP) { localStorage.setItem('bp-cart', cartCount() + 1); paintCart(); toast(short(p.t) + ' added to your bag'); return; }
+      var v = variant();
+      if (!v || !v.a || busy) return;
+      busy = true;
+      fetch(SHOP.routes.cartAdd, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ items: [{ id: v.id, quantity: 1 }] }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
+        .then(function () { return fetch(SHOP.routes.cartJs, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }); })
+        .then(function (c) { SHOP.cartCount = c.item_count; paintCart(); toast(short(p.t) + ' added to your bag'); })
+        .catch(function (e) { toast((e && e.description) || 'This piece could not be added. Please try again.'); })
+        .then(function () { busy = false; });
+    }
     form.addEventListener('submit', function (e) { e.preventDefault(); add(); });
     $('.buybar .btn', host).addEventListener('click', add);
     /* sticky Add to Cart once the main button has scrolled out of view (shown on phones only) */
@@ -586,10 +645,11 @@
         field('m-case', 'Case size', '<select class="input" id="m-case" name="m-case" required data-measure-input><option value="">Select case size</option>' + CASES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select>', false) +
         field('m-conn', 'Connector width', text('m-conn', 'e.g., 20 mm'), false) +
         field('m-bwrist', 'Wrist circumference', text('m-bwrist', 'e.g., 16 cm'), false) +
+        (SHOP ? '<div class="field field--full"><span class="field__label">Measurement photos</span><p class="form__hint">After we reply, simply attach a photo of your band next to a ruler and of the connector width to the email.</p></div>' :
         '<div class="field field--full"><span class="field__label">Measurement photos</span><div class="band-photos">' +
           '<label class="drop">' + SVG.upload + '<b>Band length photo</b><span>Your current band laid flat next to a ruler</span><input type="file" accept=".jpg,.jpeg,.png,.heic" data-files><span class="drop__files"></span></label>' +
           '<label class="drop">' + SVG.upload + '<b>Connector photo</b><span>The connector width next to a ruler</span><input type="file" accept=".jpg,.jpeg,.png,.heic" data-files><span class="drop__files"></span></label>' +
-        '</div></div>';
+        '</div></div>');
     },
     other: function () { return field('m-other', 'Measurements', text('m-other', 'Enter the measurements that matter for your piece'), true); }
   };
@@ -679,6 +739,17 @@
   function renderCustom() {
     var form = $('[data-custom]');
     if (!form) return;
+    function thanks() {
+      var card = form.closest('.panel');
+      card.innerHTML = '<div class="thanks" tabindex="-1"><p class="caps">Request received</p><h2>Thank you for your request.</h2>' +
+        '<p>Your custom order inquiry has been received. We will review your vision and contact you by email to discuss the details.</p>' +
+        '<p class="thanks__sign">Beads Poetry Boutique</p>' +
+        '<a class="btn" href="index.html">Return to the Main Hall' + SVG.arrowR + '</a>' +
+        (SHOP ? '' : '<p class="form__req" style="margin-top:22px">Prototype preview: this form is not connected yet, nothing was sent.</p>') + '</div>';
+      $('.thanks', card).focus();
+      card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+    if (SHOP && $('[data-posted]', form)) { thanks(); return; }
     var type = $('#c-type', form), slot = $('[data-measure]', form), help = $('#c-help', form);
     var date = $('#c-date', form), nodate = $('#c-nodate', form), refs = $('#c-refs', form);
     var tab = { bracelet: 'bracelets', necklace: 'necklaces', ring: 'rings', band: 'bands', set: 'bracelets' };
@@ -712,7 +783,7 @@
       city.placeholder = CITIES[v] ? 'Start typing your city' : 'Enter your city';
       if (was && v !== was) { city.value = ''; cityBox.reset(); }
     });
-    watchFiles(refs);
+    if (refs) watchFiles(refs);
     paintMeasure();
 
     form.addEventListener('submit', function (e) {
@@ -726,14 +797,21 @@
         if (bad && !first) first = el;
       });
       if (first) { first.focus(); return; }
-      var card = form.closest('.panel');
-      card.innerHTML = '<div class="thanks" tabindex="-1"><p class="caps">Request received</p><h2>Thank you for your request.</h2>' +
-        '<p>Your custom order inquiry has been received. We will review your vision and contact you by email to discuss the details.</p>' +
-        '<p class="thanks__sign">Beads Poetry Boutique</p>' +
-        '<a class="btn" href="index.html">Return to the Main Hall' + SVG.arrowR + '</a>' +
-        '<p class="form__req" style="margin-top:22px">Prototype preview: this form is not connected yet, nothing was sent.</p></div>';
-      $('.thanks', card).focus();
-      card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      if (!SHOP) { thanks(); return; }
+      /* every filled field goes into the store's contact email under its own label */
+      $$('input, select, textarea', form).forEach(function (el) {
+        if (el.type === 'hidden' || el.type === 'file') return;
+        if (el.id === 'c-email') { el.name = 'contact[email]'; return; }
+        if (el.id === 'c-name') { el.name = 'contact[name]'; return; }
+        if (el.id === 'c-design') { el.name = 'contact[body]'; return; }
+        var lab = el.id && $('label[for="' + el.id + '"]', form), text = lab ? lab.textContent : (el.closest('label') || {}).textContent;
+        text = String(text || el.id).replace(/[*]/g, '').replace(/\s+/g, ' ').trim();
+        if (el.type === 'checkbox') { if (el.checked) { el.name = 'contact[' + text + ']'; el.value = 'Yes'; } else el.removeAttribute('name'); return; }
+        if (el.tagName === 'SELECT' && el.selectedIndex > 0) { el.name = 'contact[' + text + ']'; return; }
+        if (el.value && !el.disabled) el.name = 'contact[' + text + ']'; else el.removeAttribute('name');
+      });
+      var btn = $('[type=submit]', form); if (btn) btn.disabled = true;
+      HTMLFormElement.prototype.submit.call(form);
     });
   }
 
@@ -810,7 +888,7 @@
   ];
   function aboutPage() {
     return '<header class="head head--center"><p class="caps">About the Artist</p><h1>Aida Dunganova</h1><p class="head__lead">Founder &amp; Jewelry Artist</p></header><span class="rule" aria-hidden="true"></span>' +
-      '<div class="about"><figure class="about__portrait"><span class="frame"><span class="frame__mat"><span class="frame__win" style="--pos: 50% 30%"><img src="img/about/aida-dunganova.jpg" width="851" height="1280" alt="Aida Dunganova, founder and jewelry artist of Beads Poetry Boutique"></span></span></span>' +
+      '<div class="about"><figure class="about__portrait"><span class="frame"><span class="frame__mat"><span class="frame__win" style="--pos: 50% 30%"><img src="' + asset('img/about/aida-dunganova.jpg') + '" width="851" height="1280" alt="Aida Dunganova, founder and jewelry artist of Beads Poetry Boutique"></span></span></span>' +
       '<figcaption class="tag"><span class="tag__no">The Artist</span><span class="tag__title">Aida Dunganova</span><span class="tag__price tag__price--caps">Founder &amp; Jewelry Artist</span></figcaption></figure>' +
       '<div class="about__text">' + ABOUT.map(function (s) { return '<h2>' + s[0] + '</h2>' + s[1].map(function (t) { return '<p>' + t + '</p>'; }).join(''); }).join('') +
       '<div class="about__close"><p class="about__motto">Created by Hand. Worn with Meaning.</p><p class="about__place">Designed and handcrafted in Canada.</p>' +
@@ -856,39 +934,65 @@
   function renderInfo() {
     var key = INFO[q('p')] ? q('p') : 'about';
     var v = INFO[key];
-    document.title = v[1] + ' | Beads Poetry Boutique';
+    if (!SHOP) document.title = v[1] + ' | Beads Poetry Boutique';
     $('[data-info]').innerHTML = key === 'about' ? aboutPage() : key === 'faq' ? faqPage() : '<header class="head head--center"><p class="caps">' + esc(v[0]) + '</p><h1>' + esc(v[1]) + '</h1></header><span class="rule" aria-hidden="true"></span>' +
       '<div class="info"><p>' + esc(v[2]) + '</p>' + (v[3] || '') + '<a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a></div>';
     /* the page is written by script, so a link to a section (#ip) is followed once it exists */
     var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (target) requestAnimationFrame(function () { target.scrollIntoView(); });
-    var nav = $('.nav a[href="info.html?p=' + key + '"]');
+    var nav = $('.nav [data-nav="' + key + '"]');
     if (nav) nav.setAttribute('aria-current', 'page');
   }
 
   /* ---------- the footer newsletter: shows a thank-you only ---------- */
   function setupNews() {
     $$('[data-news]').forEach(function (f) {
+      if ($('[data-posted]', f)) setTimeout(function () { toast('Thank you. You will be the first to discover new arts.'); }, 300);
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         var input = $('input', f);
         if (!input.checkValidity()) { input.setAttribute('aria-invalid', 'true'); input.focus(); toast('Please enter a valid email address'); return; }
         input.setAttribute('aria-invalid', 'false');
+        if (SHOP) { HTMLFormElement.prototype.submit.call(f); return; }
         f.reset();
         toast('Thank you. You will be the first to discover new arts.');
       });
     });
   }
 
+  /* ---------- Shopify: prototype links (exhibit.html?p=...) become store URLs, now and whenever new ones appear ---------- */
+  function shopHref(h) {
+    var m = /^([a-z]+)\.html(?:\?([^#]*))?(#.*)?$/.exec(h || '');
+    if (!m) return h;
+    var R = SHOP.routes, qs = new URLSearchParams(m[2] || ''), hash = m[3] || '', p = qs.get('p');
+    if (m[1] === 'index') return R.home + hash;
+    if (m[1] === 'exhibit') { qs.delete('p'); return R.product.replace('HANDLE', encodeURIComponent(p || '')) + (String(qs) ? '?' + qs : '') + hash; }
+    if (m[1] === 'info') return (R.info[p] || R.home) + hash;
+    return (R[m[1]] || R.home) + (m[2] ? '?' + m[2] : '') + hash;
+  }
+  function shopLinks(page) {
+    function fix(root) { $$('a[href]', root).forEach(function (a) { var h = a.getAttribute('href'), n = shopHref(h); if (n !== h) a.setAttribute('href', n); }); }
+    fix(document);
+    new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        if (m.type === 'attributes') { var h = m.target.getAttribute('href'), n = shopHref(h); if (n !== h) m.target.setAttribute('href', n); }
+        else m.addedNodes.forEach(function (el) { if (el.nodeType === 1) { if (el.matches('a[href]')) fix(el.parentNode); else fix(el); } });
+      });
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['href'] });
+    var key = { 'main-hall': 'main-hall', gallery: 'gallery', hall: q('c') ? 'collections' : 'gallery', exhibit: 'gallery', collections: 'collections', custom: 'custom', measure: 'measure', info: q('p') }[page];
+    var nav = key && $('.nav [data-nav="' + key + '"]');
+    if (nav) nav.setAttribute('aria-current', 'page');
+  }
+
   /* ---------- boot ---------- */
   $$('[data-shell]').forEach(shell);
-  var page = document.body.getAttribute('data-page');
+  var page = document.body.getAttribute('data-page') || window.BP_PAGE || '';
   var cur = null;
   if (page === 'main-hall') { cur = 'main'; renderMainHall(); setupMapDialog('main'); }
   else if (page === 'gallery') { renderGallery(); setupMapDialog(null); }
   else if (page === 'hall') { renderHall(); var hh = hallOf(q('h')); cur = collOf(q('c')) ? null : (hh || HALLS[0]).slug; }
   else if (page === 'collections') renderCollections();
-  else if (page === 'exhibit') { renderExhibit(); cur = (products[q('p')] || products[byHall.bracelets[0]]).hall; }
+  else if (page === 'exhibit') { renderExhibit(); cur = (products[q('p')] || products[byHall.bracelets[0] || Object.keys(products)[0]]).hall; }
   else if (page === 'custom') renderCustom();
   else if (page === 'measure') renderMeasure();
   else if (page === 'info') renderInfo();
@@ -901,6 +1005,7 @@
     img.addEventListener('error', show, { once: true });
   });
   setupMenu(cur);
+  if (SHOP) shopLinks(page);
   setupPhotos();
   setupNews();
   paintCart();
