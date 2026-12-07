@@ -766,3 +766,27 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
   @view-transition { navigation: none; }
 }
+
+/* ================= PROPOSAL "quiet" (only with ?look=quiet; for Aida's decision, 07.12.2026) =================
+   1. Capitals only where they carry information (ART NO., HALL 01, prices); eyebrows above headings go.
+   2. Arrows only on wayfinding (Main Hall / Next Hall / carousel); action buttons speak in words alone.
+   3. Plates stay volumetric but quieter: a thinner edge and a softer shadow; secondary actions become underlined links.
+   4. One italic line per screen. */
+.look-quiet .mh-text > .caps, .look-quiet .mh-sub, .look-quiet .mh-text > .rule,
+.look-quiet .custom-band > .caps, .look-quiet .head__main > .caps, .look-quiet .head--center > .caps { display: none; }
+.look-quiet .mh-text h1 { margin-bottom: 18px; }
+.look-quiet .btn > .arrow-r, .look-quiet .btn > .arrow-l { display: none; }
+.look-quiet .wayfind .btn > .arrow-r, .look-quiet .wayfind .btn > .arrow-l, .look-quiet .ep-pn .btn > .arrow-r, .look-quiet .ep-pn .btn > .arrow-l, .look-quiet .btn--sq > .arrow-r, .look-quiet .btn--sq > .arrow-l { display: inline-block; }
+.look-quiet {
+  --raise: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(var(--ink-rgb), 0.09), 0 1.5px 0 var(--edge), 0 8px 14px -9px rgba(var(--sh), 0.38);
+  --press: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px rgba(var(--ink-rgb), 0.12), 0 0.5px 0 var(--edge), 0 4px 8px -6px rgba(var(--sh), 0.3); }
+.look-quiet .btn { font-weight: 400; }
+@media (min-width: 761px) { .look-quiet .btn:not(.btn--sm):not(.btn--sq) { letter-spacing: 0.12em; padding: 0 30px; } .look-quiet .btn--sm { letter-spacing: 0.08em; } }
+.look-quiet .btn:active { transform: translateY(1px); }
+.look-quiet .map-band__links .btn, .look-quiet .info > .btn:not(.btn--dark) { min-height: 0; margin: 0; padding: 2px 0; background: none; box-shadow: none;
+  font-family: var(--serif); font-weight: 500; font-size: 19px; letter-spacing: 0; text-transform: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.look-quiet .map-band__links .btn:hover, .look-quiet .info > .btn:not(.btn--dark):hover { background: none; text-decoration-thickness: 2px; }
+.look-quiet .map-band__intro p { font-style: normal; }
+.look-quiet .band__head h2 { letter-spacing: 0.01em; text-transform: none; }
+.look-quiet .site-footer .caps { font-family: var(--serif); font-size: 17px; letter-spacing: 0; text-transform: none; color: rgba(236, 235, 232, 0.85); }
+.look-quiet .site-footer__lead { font-style: normal; font-size: 17px; }

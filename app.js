@@ -9,6 +9,13 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phone = window.matchMedia('(max-width: 760px)');
   document.documentElement.classList.add('js');
+  /* ?look=quiet shows the proposal for Aida (07.12.2026): fewer capitals, arrows only for wayfinding, quieter plates.
+     It stays on for the visit (sessionStorage); ?look=spec returns to the approved v4 look. Nothing changes by default. */
+  try {
+    var look = new URLSearchParams(location.search).get('look');
+    if (look) sessionStorage.setItem('bp-look', look);
+    if (sessionStorage.getItem('bp-look') === 'quiet') document.documentElement.classList.add('look-quiet');
+  } catch (e) { /* storage blocked: the default look */ }
 
   /* ---------- the gallery plan ---------- */
   var HALLS = [
