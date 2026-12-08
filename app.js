@@ -142,7 +142,7 @@
     opts = opts || {};
     var p = products[handle];
     if (!p) return '';
-    return card('exhibit.html?p=' + handle + (opts.from ? '&from=' + opts.from : ''), frame(p.imgs[0], short(p.t), { eager: opts.eager, pos: POS[handle] }),
+    return card('exhibit.html?p=' + handle + (opts.from ? '&from=' + opts.from : ''), frame(p.imgs[0], short(p.t), { eager: opts.eager, pos: POS[handle], sizes: opts.sizes }),
       'Art No. ' + pad3(p.no), plain(p.t), price(p));
   }
   function collectionCard(c) {
@@ -420,7 +420,7 @@
         ['golden-honeycomb-bracelet', 'clover-series-black-gold-set-handmade-beaded-jewelry', 'gridline-iridescent-beaded-bracelet', 'golden-picasso-set-handmade-luxury-beaded-jewelry-set', 'coral-asp-transformer-necklace-bracelet'])
         .filter(function (h) { return products[h]; });
       if (!picks.length) picks = Object.keys(products).slice(0, 5);
-      f.innerHTML = rail(picks.map(function (h) { return exhibit(h); }).join(''), 'Featured works', picks.length);
+      f.innerHTML = rail(picks.map(function (h) { return exhibit(h, { sizes: '(max-width: 760px) 280px, 180px' }); }).join(''), 'Featured works', picks.length);
       setupRail($('.gallery-wall', f));
     }
   }
@@ -981,7 +981,7 @@
     saved = saved.filter(function (h) { return products[h]; });
     if (!saved.length) return;
     slot.innerHTML = '<section class="band wish-band" aria-labelledby="wish-title"><div class="band__head"><h2 id="wish-title">Your Wishlist</h2></div>' +
-      rail(saved.map(function (h) { return exhibit(h); }).join(''), 'Your wishlist', saved.length) + '</section>';
+      rail(saved.map(function (h) { return exhibit(h, { sizes: '(max-width: 760px) 280px, 220px' }); }).join(''), 'Your wishlist', saved.length) + '</section>';
     setupRail($('.gallery-wall', slot));
   }
 
