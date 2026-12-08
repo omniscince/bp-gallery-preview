@@ -507,7 +507,7 @@
     document.title = short(p.t) + ' — ' + hall.seo.replace(/s$/, '') + ' | Beads Poetry Boutique';
 
     var lines = p.desc.split('\n').filter(Boolean);
-    var made = (lines.filter(function (l) { return /production time|made to order|approximately/i.test(l); })[0] || '').replace(/^.*?:\s*/, '');
+    var made = (lines.filter(function (l) { return /production time|made to order|approximately/i.test(l); })[0] || '').replace(/^.*?:\s*/, '').replace(/[.\s]+$/, '');
     var intro = lines.filter(function (l) { return l.indexOf(':') === -1 && !/^collection description/i.test(l); });
     var specs = lines.filter(function (l) { return l.indexOf(':') > -1 && !/production time/i.test(l); });
     var dims = specs.filter(function (l) { return /size|length|width|diameter|circumference|cm|mm|inch/i.test(l); });
