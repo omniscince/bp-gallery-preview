@@ -633,7 +633,7 @@
       var on = heart.getAttribute('aria-pressed') !== 'true';
       saved = saved.filter(function (x) { return x !== handle; }); if (on) saved.push(handle);
       localStorage.setItem('bp-wish', JSON.stringify(saved)); heart.setAttribute('aria-pressed', on ? 'true' : 'false');
-      toast(on ? 'Saved to your wishlist' : 'Removed from your wishlist');
+      toast(on ? 'Saved to your wishlist in the Shopping Bag' : 'Removed from your wishlist');
     });
     setupMapDialog(hall.slug);
   }
@@ -948,12 +948,26 @@
     var v = INFO[key];
     if (!SHOP) document.title = v[1] + ' | Beads Poetry Boutique';
     $('[data-info]').innerHTML = key === 'about' ? aboutPage() : key === 'faq' ? faqPage() : '<header class="head head--center"><p class="caps">' + esc(v[0]) + '</p><h1>' + esc(v[1]) + '</h1></header><span class="rule" aria-hidden="true"></span>' +
-      '<div class="info"><p>' + esc(v[2]) + '</p>' + (v[3] || '') + '<a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a></div>';
+      '<div class="info"><p>' + esc(v[2]) + '</p>' + (v[3] || '') + '<a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a></div>' +
+      (key === 'bag' ? '<div data-wish></div>' : '');
     /* the page is written by script, so a link to a section (#ip) is followed once it exists */
     var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (target) requestAnimationFrame(function () { target.scrollIntoView(); });
     var nav = $('.nav [data-nav="' + key + '"]');
     if (nav) nav.setAttribute('aria-current', 'page');
+  }
+
+  /* ---------- the wishlist (hearts on product pages) is shown in the Shopping Bag; it lives in this browser only ---------- */
+  function renderWish() {
+    var slot = $('[data-wish]');
+    if (!slot) return;
+    var saved = [];
+    try { saved = JSON.parse(localStorage.getItem('bp-wish') || '[]'); } catch (e) { /* storage blocked */ }
+    saved = saved.filter(function (h) { return products[h]; });
+    if (!saved.length) return;
+    slot.innerHTML = '<section class="band wish-band" aria-labelledby="wish-title"><div class="band__head"><h2 id="wish-title">Your Wishlist</h2></div>' +
+      rail(saved.map(function (h) { return exhibit(h); }).join(''), 'Your wishlist', saved.length) + '</section>';
+    setupRail($('.gallery-wall', slot));
   }
 
   /* ---------- the footer newsletter: shows a thank-you only ---------- */
@@ -1008,6 +1022,7 @@
   else if (page === 'custom') renderCustom();
   else if (page === 'measure') renderMeasure();
   else if (page === 'info') renderInfo();
+  renderWish();
   /* photographs that are still on their way wait invisible and fade in, so a mat is never seen popping */
   $$('.frame__win img').forEach(function (img) {
     if (img.complete || reduce) return;

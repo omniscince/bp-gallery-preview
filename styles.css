@@ -238,6 +238,7 @@ a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 .band { position: relative; isolation: isolate; padding: 72px clamp(20px, 6vw, 110px); background: var(--ivory); }
 .band + .band { border-top: 1px solid rgba(var(--ink-rgb), 0.08); }
 .band__head { display: flex; justify-content: center; margin-bottom: 26px; }
+.wish-band { --w: 220px; margin-top: 48px; background: transparent; }
 .band__head h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.1; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
 .map-band { display: grid; grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
 .map-band__intro p { margin: 0 0 24px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: clamp(21px, 1.9vw, 26px); line-height: 1.3; }
@@ -663,6 +664,7 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
   .map-band__links .btn { padding: 0 14px; }
   .featured-band { display: block; padding-left: 0; padding-right: 0; }
   .featured-band { --w: min(66vw, 280px); }
+  .wish-band { --w: min(66vw, 280px); padding-left: 0; padding-right: 0; }
 
   /* the plan keeps its shape on a phone */
   .gmap { --t: 6px; --room-min: 74px; margin-top: 22px; }
