@@ -953,8 +953,18 @@
     var v = INFO[key];
     if (!SHOP) document.title = v[1] + ' | Beads Poetry Boutique';
     $('[data-info]').innerHTML = key === 'about' ? aboutPage() : key === 'faq' ? faqPage() : '<header class="head head--center"><p class="caps">' + esc(v[0]) + '</p><h1>' + esc(v[1]) + '</h1></header><span class="rule" aria-hidden="true"></span>' +
-      '<div class="info"><p>' + esc(v[2]) + '</p>' + (v[3] || '') + '<a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a></div>' +
+      '<div class="info"><p>' + esc(v[2]) + '</p>' + (v[3] || '') + (key === 'contact' ? '' : '<a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a>') + '</div>' +
       (key === 'bag' ? '<div data-wish></div>' : '');
+    /* Contact: the form under the text (in the store it is Shopify's contact form; here it only says thank you) */
+    var contact = $('[data-contact]');
+    if (contact) {
+      contact.hidden = key !== 'contact';
+      var cf = $('[data-contact-form]', contact);
+      if (key === 'contact' && cf) {
+        if ($('[data-posted]', cf)) setTimeout(function () { toast('Thank you. We will reply within 1–2 business days.'); }, 300);
+        if (!SHOP) cf.addEventListener('submit', function (e) { e.preventDefault(); cf.reset(); toast('Thank you. We will reply within 1–2 business days.'); });
+      }
+    }
     /* the page is written by script, so a link to a section (#ip) is followed once it exists */
     var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (target) requestAnimationFrame(function () { target.scrollIntoView(); });
