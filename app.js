@@ -561,7 +561,7 @@
           '<h1>' + esc(plain(p.t)) + '</h1>' +
           (coll ? '<p class="ep-coll"><a href="hall.html?c=' + coll.slug + '">from ' + esc(coll.full) + '</a></p>' : '') +
           '<p class="ep-price">' + price(p) + '</p>' +
-          '<p class="ep-status"><b>Made to Order</b>' + (made ? '<span>' + esc(made) + '</span>' : '') + '</p>' +
+          '<p class="ep-status" aria-live="polite"><b>Made to Order</b>' + (made ? '<span>' + esc(made) + '</span>' : '') + '</p>' +
           '<form data-buy>' + opts + '<div class="ep-buy"><button type="submit" class="btn btn--dark">Add to Cart</button>' +
             '<button type="button" class="btn btn--sq heart" aria-pressed="false" aria-label="Save to wishlist">' + SVG.heart + '</button></div></form>' +
           '<div class="ep-details">' +
@@ -592,10 +592,15 @@
       return (p.variants || []).filter(function (v) { return vals.every(function (x, k) { return v.o[k] === x; }); })[0] || (p.variants || [])[0];
     }
     var buyBtns = [$('.ep-buy .btn--dark', host), $('.buybar .btn', host)];
+    /* FAQ: ready-to-ship pieces are marked In Stock with the quantity. That needs "Track quantity" on the variant in Shopify;
+       untracked pieces (or tracked ones at 0 that keep selling) stay Made to Order */
+    var status = $('.ep-status', host), madeHtml = status.innerHTML;
     function paintBuy() {
       if (!SHOP) return;
       var v = variant(), ok = !!(v && v.a);
       buyBtns.forEach(function (b) { b.disabled = !ok; b.textContent = ok ? 'Add to Cart' : 'Sold Out'; });
+      status.innerHTML = !ok ? '<b>Sold Out</b><span>Available as a <a href="custom.html">custom order</a></span>' :
+        v.q > 0 ? '<b>In Stock</b><span>' + v.q + ' available · ready to ship</span>' : madeHtml;
     }
     form.addEventListener('change', paintBuy);
     paintBuy();
