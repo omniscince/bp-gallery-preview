@@ -1048,6 +1048,15 @@
   });
   setupMenu(cur);
   if (SHOP) shopLinks(page);
+  /* the footer's Intellectual Property link (#ip) on Shopify's Terms page: that text has no anchors, so find its heading */
+  if (SHOP && location.hash === '#ip' && !document.getElementById('ip')) {
+    var ipHead = $$('.shopify-policy__body h1, .shopify-policy__body h2, .shopify-policy__body h3, .shopify-policy__body h4, .shopify-policy__body strong, .shopify-policy__body b')
+      .filter(function (el) { return /intellectual property/i.test(el.textContent) && el.textContent.length < 120; })[0];
+    if (ipHead) {
+      ipHead.style.scrollMarginTop = (($('.site-header') || {}).offsetHeight || 0) + 16 + 'px';
+      requestAnimationFrame(function () { ipHead.scrollIntoView(); });
+    }
+  }
   setupPhotos();
   setupNews();
   paintCart();
