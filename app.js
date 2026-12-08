@@ -83,7 +83,12 @@
   /* ---------- helpers ---------- */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad3(n) { return ('00' + n).slice(-3); }
-  function money(n) { return '$' + Number(n).toFixed(2) + ' ' + (SHOP && SHOP.currency ? SHOP.currency : 'CAD'); }
+  /* "$120.00 CAD"; another market's currency gets its own sign ("€120.00 EUR", "£120.00 GBP") */
+  function money(n) {
+    var code = SHOP && SHOP.currency ? SHOP.currency : 'CAD', sign = '$';
+    try { sign = new Intl.NumberFormat('en', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(0).filter(function (x) { return x.type === 'currency'; })[0].value; } catch (e) { /* old browser: $ */ }
+    return sign + Number(n).toFixed(2) + ' ' + code;
+  }
   function short(t) { return t.split(' – ')[0].split(' — ')[0].split(' | ')[0]; }
   function plain(t) { return short(t).replace(/\b(Beaded|Handmade)\s+/g, ''); }
   function price(p) { return (p.varies ? 'From ' : '') + money(p.price); }
@@ -121,7 +126,7 @@
     var set = srcset(src);
     return '<span class="frame"><span class="frame__mat"><span class="frame__win"' + style + '>' +
       '<img src="' + src + '"' + (set ? ' srcset="' + set + '" sizes="' + (opts.sizes || '180px') + '"' : '') + ' alt="' + esc(alt) + '" width="800" height="1000" decoding="async"' +
-      (opts.eager ? '' : ' loading="lazy"') + '></span></span></span>';
+      (opts.eager ? '' : ' loading="lazy"') + (opts.lcp ? ' fetchpriority="high"' : '') + '></span></span></span>';
   }
 
   /* ---------- one card for every wall: frame + plaque (ART NO. / name / price) ---------- */
@@ -548,7 +553,7 @@
         '<span class="ep-pn">' + pn(prevH, -1) + '<span class="ep-pn__count">' + pad(i + 1) + ' / ' + pad(list.length) + '</span>' + pn(nextH, 1) + '</span></div>' +
       '<div class="ep">' +
         '<div class="ep-thumbs" role="group" aria-label="Photos">' + thumbs + '</div>' +
-        '<div class="ep-main">' + frame(p.imgs[0], short(p.t), { eager: true, pos: POS[handle], sizes: '(max-width: 760px) 100vw, 50vw' }) + '</div>' +
+        '<div class="ep-main">' + frame(p.imgs[0], short(p.t), { eager: true, lcp: true, pos: POS[handle], sizes: '(max-width: 760px) 100vw, 50vw' }) + '</div>' +
         '<div class="ep-plaque">Art<span>No. ' + pad3(p.no) + '</span></div>' +
         '<span class="ep-rule" aria-hidden="true"></span>' +
         '<div class="ep-info">' +
