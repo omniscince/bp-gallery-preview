@@ -110,11 +110,17 @@
     upload: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1-.6-8A6 6 0 0 1 17 8.5 4.8 4.8 0 0 1 18 18h-1"/><path d="M12 12v8M9 15l3-3 3 3"/></svg>',
     pin: '<svg viewBox="0 0 9 11" aria-hidden="true"><path d="M4.5 0A4.5 4.5 0 0 0 0 4.5C0 7.6 4.5 11 4.5 11S9 7.6 9 4.5A4.5 4.5 0 0 0 4.5 0zm0 6.3a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z"/></svg>'
   };
+  /* Shopify CDN photos come as ...&width=1000; small wall frames get a smaller copy (phones load 360-540px, not 1000px) */
+  function srcset(src) {
+    if (!SHOP || !/[?&]width=\d+/.test(src)) return '';
+    return [360, 540, 720, 1000].map(function (w) { return src.replace(/([?&]width=)\d+/, '$1' + w) + ' ' + w + 'w'; }).join(', ');
+  }
   function frame(src, alt, opts) {
     opts = opts || {};
     var style = opts.pos ? ' style="--pos:' + opts.pos + '"' : '';
+    var set = srcset(src);
     return '<span class="frame"><span class="frame__mat"><span class="frame__win"' + style + '>' +
-      '<img src="' + src + '" alt="' + esc(alt) + '" width="800" height="1000" decoding="async"' +
+      '<img src="' + src + '"' + (set ? ' srcset="' + set + '" sizes="' + (opts.sizes || '180px') + '"' : '') + ' alt="' + esc(alt) + '" width="800" height="1000" decoding="async"' +
       (opts.eager ? '' : ' loading="lazy"') + '></span></span></span>';
   }
 
@@ -525,7 +531,7 @@
     }).join('');
 
     var thumbs = p.imgs.length > 1 ? p.imgs.map(function (src, k) {
-      return '<button type="button" class="thumb" data-src="' + src + '" aria-pressed="' + (k === 0) + '" aria-label="Photo ' + (k + 1) + ' of ' + p.imgs.length + '">' + frame(src, '', { eager: true }) + '</button>';
+      return '<button type="button" class="thumb" data-src="' + src + '" aria-pressed="' + (k === 0) + '" aria-label="Photo ' + (k + 1) + ' of ' + p.imgs.length + '">' + frame(src, '', { eager: true, sizes: '90px' }) + '</button>';
     }).join('') : '';
     function pn(h, dir) {
       var label = dir < 0 ? 'Previous Art' : 'Next Art';
@@ -542,7 +548,7 @@
         '<span class="ep-pn">' + pn(prevH, -1) + '<span class="ep-pn__count">' + pad(i + 1) + ' / ' + pad(list.length) + '</span>' + pn(nextH, 1) + '</span></div>' +
       '<div class="ep">' +
         '<div class="ep-thumbs" role="group" aria-label="Photos">' + thumbs + '</div>' +
-        '<div class="ep-main">' + frame(p.imgs[0], short(p.t), { eager: true, pos: POS[handle] }) + '</div>' +
+        '<div class="ep-main">' + frame(p.imgs[0], short(p.t), { eager: true, pos: POS[handle], sizes: '(max-width: 760px) 100vw, 50vw' }) + '</div>' +
         '<div class="ep-plaque">Art<span>No. ' + pad3(p.no) + '</span></div>' +
         '<span class="ep-rule" aria-hidden="true"></span>' +
         '<div class="ep-info">' +
@@ -559,9 +565,9 @@
             '<details><summary>' + SVG.ruler + 'Dimensions &amp; Fit</summary><div class="body">' + rows(dims, ['Choose your size above.']) +
               '<p><a href="measure.html?tab=' + guideTab('', p) + '">How to measure</a></p></div></details>' +
             '<details><summary>' + SVG.clock + 'Production &amp; Availability</summary><div class="body"><p>Made to order' + (made ? ': ' + esc(made) : '') + '.</p><p>A different size or colour can be requested through <a href="custom.html">Custom Orders</a>.</p></div></details>' +
-            '<details><summary>' + SVG.shipping + 'Shipping &amp; Delivery</summary><div class="body"><p>We ship to Canada, the United States, Australia and New Zealand. For other countries, please contact us before ordering.</p><p>Rates and delivery times are shown at checkout.</p></div></details>' +
-            '<details><summary>' + SVG.care + 'Jewelry Care</summary><div class="body"><p>Handmade beadwork is delicate. Keep it dry, store it flat, and put it on after perfume and lotion.</p></div></details>' +
-            '<details><summary>' + SVG.returns + 'Returns &amp; Repairs</summary><div class="body"><p>Made-to-order and custom pieces are not returnable. If a piece needs care or repair, please contact us.</p></div></details>' +
+            '<details><summary>' + SVG.shipping + 'Shipping &amp; Delivery</summary><div class="body"><p>We ship to Canada, the United States, Australia and New Zealand. For other countries, please <a href="info.html?p=contact">contact us</a> before ordering.</p><p>Production time and shipping time are separate. Rates are shown at checkout; delivery times are in our <a href="info.html?p=shipping">Shipping Policy</a>.</p></div></details>' +
+            '<details><summary>' + SVG.care + 'Jewelry Care</summary><div class="body"><p>Avoid prolonged exposure to water, perfumes, cosmetics, chemicals, excessive moisture, and friction. Store your jewelry separately in a clean, dry place.</p><p><a href="info.html?p=care">Jewelry Care Guide</a></p></div></details>' +
+            '<details><summary>' + SVG.returns + 'Returns &amp; Repairs</summary><div class="body"><p>Standard catalog pieces, including standard made-to-order designs without individual customization, are eligible for return within 14 days of delivery. Custom and personalized orders are final sale.</p><p>If a piece needs repair, please <a href="info.html?p=contact">contact us</a>. Full details are in our <a href="info.html?p=returns">Refund Policy</a>.</p></div></details>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -571,6 +577,7 @@
     $$('.thumb', host).forEach(function (b) {
       b.addEventListener('click', function () {
         main.src = b.getAttribute('data-src');
+        if (main.srcset) main.srcset = srcset(main.src);
         $$('.thumb', host).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       });
     });
@@ -855,7 +862,7 @@
   var INFO = {
     about: ['The Artist', 'About the Artist', 'Each piece is designed and woven by hand, bead by bead, in the Beads Poetry studio. The artist’s story and portrait will be added here.'],
     contact: ['Client Services', 'Contact', 'For questions about a piece, an order or a commission, write to beadspoetry@gmail.com or send a message on Instagram @beadspoetry.boutique.'],
-    shipping: ['Client Services', 'Shipping & Returns', 'We ship to Canada, the United States, Australia and New Zealand. For other countries, please contact us before ordering. Made-to-order and custom pieces are not returnable.'],
+    shipping: ['Client Services', 'Shipping & Returns', 'We ship to Canada, the United States, Australia and New Zealand. For other countries, please contact us before ordering. Standard pieces can be returned within 14 days of delivery; custom and personalized orders are final sale.'],
     care: ['Client Services', 'Jewelry Care Guide', 'Handmade beadwork is delicate. Keep it dry, store it flat, and put it on after perfume and lotion.'],
     faq: ['Client Services', 'Frequently Asked Questions', 'Answers to frequent questions will be added here.'],
     search: ['The Gallery', 'Search', 'Search will work through the Shopify store.'],
