@@ -206,9 +206,14 @@
   }
   /* how far the content runs past the wall (onto the skirting and the floor) */
   function overshoot(wall) {
-    var r = wall.getBoundingClientRect(), pb = parseFloat(getComputedStyle(wall).paddingBottom) || 0, bottom = 0;
-    $$('.wall > *, .gallery-wall, .gmap', wall.parentNode).forEach(function (el) { bottom = Math.max(bottom, el.getBoundingClientRect().bottom); });
-    return bottom - (r.bottom - pb);
+    var r = wall.getBoundingClientRect(), pb = parseFloat(getComputedStyle(wall).paddingBottom) || 0, bottom = -Infinity;
+    /* hidden pieces (the Main Hall side walls on a phone) report a box at 0,0; on a page scrolled down that 0 lies
+       far below the wall, the room "grew" by thousands of pixels on every resize (Android, address bar, 09.12.2026) */
+    $$('.wall > *, .gallery-wall, .gmap', wall.parentNode).forEach(function (el) {
+      if (!el.getClientRects().length) return;
+      bottom = Math.max(bottom, el.getBoundingClientRect().bottom);
+    });
+    return bottom === -Infinity ? 0 : bottom - (r.bottom - pb);
   }
   /* card width for a wall: five across a wide wall (as in the Gallery Hall template), one plus neighbours on a phone,
      then made smaller until the plaques clear the skirting; a phone grows the room instead of shrinking the art */
