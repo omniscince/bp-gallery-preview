@@ -174,8 +174,9 @@
     var b = W / H < 0.9 ? BG.tall : BG.wide;
     var s = Math.max(W / b.w, H / b.h), oy;
     if (phone.matches && $('[data-main]', scene)) {
-      /* Main Hall on a phone: the whole 9:16 photo; the scene has the photo's own proportions (CSS) */
-      s = W / b.w;
+      /* Main Hall on a phone: the whole 9:16 photo; the scene has the photo's own proportions (CSS).
+         If fitScene had to make it taller (large text), the photo grows with it and loses a little at the sides. */
+      s = Math.max(W / b.w, H / b.h);
       oy = 0;
     } else if (phone.matches) {
       /* a phone has no height to spare: the wall fills the screen from the top, the floor is a strip for the buttons.
@@ -225,6 +226,12 @@
     var wall = $('.wall', scene);
     if (!wall) return;
     scene.style.minHeight = '';
+    scene.style.height = '';
+    scene.style.aspectRatio = '';
+    /* a scene with CSS aspect-ratio (Main Hall on a phone) must not get min-height: the browser turns it into a
+       min-width through the ratio, the scene runs off the screen and the page looks zoomed (Android, 09.12.2026) */
+    var ratio = getComputedStyle(scene).aspectRatio;
+    var fixedRatio = !!ratio && ratio !== 'auto';
     var hasCards = !!$('.ex, .hall-empty', wall);
     var minW = phone.matches && !$('.hall-empty', wall) ? 150 : 112;
     var walls = $$('.gallery-wall', wall);
@@ -240,7 +247,13 @@
       over = overshoot(wall);
       if (over <= 1) break;
       /* still too tall: the room grows, the photo scales with it and the floor moves down */
-      scene.style.minHeight = Math.ceil(scene.clientHeight + over * (phone.matches ? 1.05 : 1.4) + 8) + 'px';
+      if (fixedRatio) {
+        /* the photo scales with the height here, so the wall grows in proportion; the content is centred on it,
+           so it runs over at both ends: the wall needs 2 x over more */
+        var wallH = wall.getBoundingClientRect().height || 1, sceneH = scene.clientHeight;
+        scene.style.aspectRatio = 'auto';
+        scene.style.height = Math.ceil(sceneH * (wallH + 2 * over + 8) / wallH) + 'px';
+      } else scene.style.minHeight = Math.ceil(scene.clientHeight + over * (phone.matches ? 1.05 : 1.4) + 8) + 'px';
     }
     walls.forEach(function (g) { if (g._rebuild) g._rebuild(); });
     /* the two plaques of the Main Hall are one row: one height, the taller one decides */
