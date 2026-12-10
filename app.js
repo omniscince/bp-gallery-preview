@@ -40,13 +40,13 @@
 
   /* ---------- the gallery plan ---------- */
   var HALLS = [
-    { slug: 'bracelets', num: '01', title: 'Bracelets', seo: 'Handmade Beaded Bracelets', tag: 'Rhythm, geometry and craftsmanship in every detail.', types: ['Bracelet'], area: 'h1', door: 'door-r' },
-    { slug: 'necklaces', num: '02', title: 'Necklaces', seo: 'Handmade Beaded Necklaces', tag: 'Art that follows the lines of the body.', types: ['Necklace'], area: 'h2', door: 'door-b' },
-    { slug: 'earrings', num: '03', title: 'Earrings', seo: 'Handmade Beaded Earrings', tag: 'Delicate expressions of movement and form.', types: ['Earrings'], area: 'h3', door: 'door-l' },
-    { slug: 'rings', num: '04', title: 'Rings', seo: 'Handmade Beaded Rings', tag: 'Small sculptures, woven bead by bead.', types: ['Ring'], area: 'h4', door: 'door-l' },
-    { slug: 'sets', num: '05', title: 'Jewelry Sets', seo: 'Handmade Beaded Jewelry Sets', tag: 'Individual pieces, united by one artistic vision.', types: ['Set'], area: 'h5', door: 'door-t' },
-    { slug: 'watch-bands', num: '06', title: 'Watch Bands', seo: 'Handmade Beaded Bands for Apple Watch', tag: 'Where traditional craftsmanship meets modern design.', types: ['Watch band', 'Watch Band'], area: 'h6', door: 'door-t' },
-    { slug: 'other', num: '07', title: 'Other Creations', seo: 'Handmade Beaded Pendants and Other Creations', tag: 'Small works of art with a distinctive character.', types: [], area: 'h7', door: 'door-r' }
+    { slug: 'bracelets', num: '01', title: 'Bracelets', seo: 'Handmade Beaded Bracelets', tag: 'Rhythm, geometry and craftsmanship in every detail.', area: 'h1', door: 'door-r' },
+    { slug: 'necklaces', num: '02', title: 'Necklaces', seo: 'Handmade Beaded Necklaces', tag: 'Art that follows the lines of the body.', area: 'h2', door: 'door-b' },
+    { slug: 'earrings', num: '03', title: 'Earrings', seo: 'Handmade Beaded Earrings', tag: 'Delicate expressions of movement and form.', area: 'h3', door: 'door-l' },
+    { slug: 'rings', num: '04', title: 'Rings', seo: 'Handmade Beaded Rings', tag: 'Small sculptures, woven bead by bead.', area: 'h4', door: 'door-l' },
+    { slug: 'sets', num: '05', title: 'Jewelry Sets', seo: 'Handmade Beaded Jewelry Sets', tag: 'Individual pieces, united by one artistic vision.', area: 'h5', door: 'door-t' },
+    { slug: 'watch-bands', num: '06', title: 'Watch Bands', seo: 'Handmade Beaded Bands for Apple Watch', tag: 'Where traditional craftsmanship meets modern design.', area: 'h6', door: 'door-t' },
+    { slug: 'other', num: '07', title: 'Other Creations', seo: 'Handmade Beaded Pendants and Other Creations', tag: 'Small works of art with a distinctive character.', area: 'h7', door: 'door-r' }
   ];
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   /* curated collections come from the store's collections, minus "New Works" */
@@ -54,7 +54,10 @@
   /* a Shopify collection page outside the chosen list still opens as a collection hall */
   if (SHOP && window.BP_COLL && !BP.rooms.some(function (r) { return r.id === window.BP_COLL.id; })) BP.rooms.push(window.BP_COLL);
   window.BP_COLL && (window.BP_COLL.items = window.BP_COLL.items.filter(function (h) { return BP.products[h]; }));
-  var COLLECTIONS = BP.rooms.filter(function (r) { return r.id !== 'new' && r.items.length; }).map(function (r, i) {
+  /* a store collection named like a hall (Necklaces, Bracelets...) is that hall, not a curated collection:
+     it is not shown again on the Collections page */
+  var HALL_NAMES = HALLS.map(function (h) { return typeKey(h.title); }).concat(HALLS.map(function (h) { return typeKey(h.slug); }));
+  var COLLECTIONS = BP.rooms.filter(function (r) { return r.id !== 'new' && r.items.length && HALL_NAMES.indexOf(typeKey(r.title)) < 0 && HALL_NAMES.indexOf(typeKey(r.id)) < 0; }).map(function (r, i) {
     var name = r.title.replace(/ Collection$/, '');
     return { slug: r.id, num: pad(i + 1), title: name, full: (/^The /.test(name) ? '' : 'The ') + name + ' Collection', text: r.text, items: r.items };
   });
@@ -62,12 +65,28 @@
   var POS = { 'trinity-noir-set': '50% 72%', 'the-wave-bracelet': '50% 66%', 'dragon-spine-set-beaded-bracelet-ring': '50% 38%' };
 
   var products = BP.products;
+  /* Product Type -> hall. Case, spaces, dashes and plural do not matter: "Necklace", "necklaces", " NECKLACES " are one type.
+     A type that names no hall (Pendant, Brooch, empty...) goes to Other Creations. Each product lands in exactly one hall. */
+  var TYPE_HALL = {
+    'bracelet': 'bracelets',
+    'necklace': 'necklaces', 'choker': 'necklaces',
+    'earring': 'earrings',
+    'ring': 'rings',
+    'set': 'sets', 'jewelry set': 'sets', 'jewellery set': 'sets',
+    'watch band': 'watch-bands', 'watchband': 'watch-bands', 'apple watch band': 'watch-bands', 'watch strap': 'watch-bands'
+  };
+  function typeKey(t) {
+    return String(t || '').toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(\w)s$/, '$1');
+  }
+  function hallFor(p) {
+    var slug = TYPE_HALL[typeKey(p.type)];
+    return HALLS.filter(function (h) { return h.slug === slug; })[0] || HALLS[HALLS.length - 1];
+  }
   var byHall = {};
   HALLS.forEach(function (h) { byHall[h.slug] = []; });
   Object.keys(products).forEach(function (handle) {
     var p = products[handle];
-    /* any type that has no hall of its own (pendants, brooches...) goes to Other Creations */
-    var hall = HALLS.filter(function (h) { return h.types.indexOf(p.type) > -1; })[0] || HALLS[HALLS.length - 1];
+    var hall = hallFor(p);
     p.hall = hall.slug;
     var coll = COLLECTIONS.filter(function (c) { return c.items.indexOf(handle) > -1; })[0];
     p.coll = coll ? coll.slug : null;
@@ -515,9 +534,9 @@
 
   /* ---------- an exhibit ---------- */
   function guideTab(optName, p) {
-    if (/ring/i.test(optName) || p.type === 'Ring') return 'rings';
-    if (p.type === 'Necklace') return 'necklaces';
-    if (/watch/i.test(p.type)) return 'bands';
+    if (/\bring/i.test(optName) || p.hall === 'rings') return 'rings';
+    if (p.hall === 'necklaces') return 'necklaces';
+    if (p.hall === 'watch-bands') return 'bands';
     return 'bracelets';
   }
   function renderExhibit() {
