@@ -24,6 +24,7 @@
       var lines = dec.value.split('§§').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean).map(weeks);
       if (p.made) lines = lines.filter(function (l) { return !/production time|made to order|approximately/i.test(l); }).concat('Production time: ' + weeks(p.made));
       p.desc = lines.join('\n');
+      (p.variants || []).forEach(function (v) { if (v.m) v.m = weeks(String(v.m)).replace(/[.\s]+$/, ''); });
       if (!p.imgs.length) p.imgs = [asset('img/plaster.svg')];
     });
   }
@@ -45,7 +46,7 @@
     { slug: 'earrings', num: '03', title: 'Earrings', seo: 'Handmade Beaded Earrings', tag: 'Delicate expressions of movement and form.', area: 'h3', door: 'door-l' },
     { slug: 'rings', num: '04', title: 'Rings', seo: 'Handmade Beaded Rings', tag: 'Small sculptures, woven bead by bead.', area: 'h4', door: 'door-l' },
     { slug: 'sets', num: '05', title: 'Jewelry Sets', seo: 'Handmade Beaded Jewelry Sets', tag: 'Individual pieces, united by one artistic vision.', area: 'h5', door: 'door-t' },
-    { slug: 'watch-bands', num: '06', title: 'Watch Bands', seo: 'Handmade Beaded Bands for Apple Watch', tag: 'Where traditional craftsmanship meets modern design.', area: 'h6', door: 'door-t' },
+    { slug: 'watch-bands', num: '06', title: 'Bands for Apple Watch', seo: 'Handmade Beaded Bands for Apple Watch', tag: 'Where traditional craftsmanship meets modern design.', area: 'h6', door: 'door-t' },
     { slug: 'other', num: '07', title: 'Other Creations', seo: 'Handmade Beaded Pendants and Other Creations', tag: 'Small works of art with a distinctive character.', area: 'h7', door: 'door-r' }
   ];
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -73,7 +74,8 @@
     'earring': 'earrings',
     'ring': 'rings',
     'set': 'sets', 'jewelry set': 'sets', 'jewellery set': 'sets',
-    'watch band': 'watch-bands', 'watchband': 'watch-bands', 'apple watch band': 'watch-bands', 'watch strap': 'watch-bands'
+    'watch band': 'watch-bands', 'watchband': 'watch-bands', 'apple watch band': 'watch-bands', 'watch strap': 'watch-bands',
+      'band for apple watch': 'watch-bands', 'bands for apple watch': 'watch-bands', 'apple watch strap': 'watch-bands'
   };
   function typeKey(t) {
     return String(t || '').toLowerCase().replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/(\w)s$/, '$1');
@@ -102,6 +104,7 @@
   /* ---------- helpers ---------- */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function pad3(n) { return ('00' + n).slice(-3); }
+  function artNo(p) { return p.art ? esc(p.art) : pad3(p.no); }
   /* "$120.00 CAD"; another market's currency gets its own sign ("€120.00 EUR", "£120.00 GBP") */
   function money(n) {
     var code = SHOP && SHOP.currency ? SHOP.currency : 'CAD', sign = '$';
@@ -162,7 +165,7 @@
     var p = products[handle];
     if (!p) return '';
     return card('exhibit.html?p=' + handle + (opts.from ? '&from=' + opts.from : ''), frame(p.imgs[0], short(p.t), { eager: opts.eager, pos: POS[handle], sizes: opts.sizes }),
-      'Art No. ' + pad3(p.no), plain(p.t), price(p));
+      'Art No. ' + artNo(p), plain(p.t), price(p));
   }
   function collectionCard(c) {
     var first = c.items[0];
@@ -335,11 +338,63 @@
   function setupMenu(cur) {
     var m = $('.menu');
     if (!m) return;
-    var slot = $('[data-map-slot]', m);
-    if (slot) slot.innerHTML = gmap(cur);
+    /* ТЗ v2: under The Gallery a plain, indented list of the halls with their numbers; each line goes straight into the hall */
+    var halls = $('[data-halls-slot]', m);
+    if (halls) halls.innerHTML = HALLS.map(function (h) {
+      return '<li><a href="hall.html?h=' + h.slug + '"' + (h.slug === cur ? ' aria-current="page"' : '') + '><span class="menu__hno">Hall ' + h.num + '</span>' + esc(h.title) + '</a></li>';
+    }).join('');
     $$('[data-menu]').forEach(function (b) { b.addEventListener('click', function () { if (typeof m.showModal === 'function') m.showModal(); else m.setAttribute('open', ''); }); });
     $$('[data-menu-close]', m).forEach(function (b) { b.addEventListener('click', function () { m.close(); }); });
     m.addEventListener('click', function (e) { if (e.target === m) m.close(); });
+  }
+
+  /* ---------- Favorites (the hearts on product pages): a compact panel, kept in this browser only, no sign-in ---------- */
+  function favList() {
+    var saved = [];
+    try { saved = JSON.parse(localStorage.getItem('bp-wish') || '[]'); } catch (e) { /* storage blocked */ }
+    return saved.filter(function (h) { return products[h]; });
+  }
+  function favSave(list) { try { localStorage.setItem('bp-wish', JSON.stringify(list)); } catch (e) { /* storage blocked */ } paintFav(); }
+  function paintFav() { var n = favList().length; $$('[data-fav-count]').forEach(function (el) { el.textContent = n; el.hidden = n === 0; }); }
+  function setupFavorites() {
+    var d = document.createElement('dialog');
+    d.className = 'favs';
+    d.setAttribute('aria-labelledby', 'favs-title');
+    document.body.appendChild(d);
+    function draw() {
+      var list = favList();
+      d.innerHTML = '<div class="favs__inner"><div class="favs__top"><h2 id="favs-title">Favorites</h2>' +
+        '<button type="button" class="icon-btn" aria-label="Close Favorites" data-fav-close>' + SVG.close + '</button></div>' +
+        (list.length ? '<ul class="favs__list">' + list.map(function (h) {
+          var p = products[h];
+          return '<li class="favs__item"><a class="favs__art" href="exhibit.html?p=' + h + '" tabindex="-1" aria-hidden="true">' + frame(p.imgs[0], '', { pos: POS[h], sizes: '72px' }) + '</a>' +
+            '<a class="favs__name" href="exhibit.html?p=' + h + '"><span>' + esc(plain(p.t)) + '</span><small>' + price(p) + '</small></a>' +
+            '<button type="button" class="icon-btn favs__del" data-fav-del="' + h + '" aria-label="Remove ' + esc(plain(p.t)) + ' from Favorites">' + SVG.close + '</button></li>';
+        }).join('') + '</ul>' :
+          '<p class="favs__empty">No favorites yet. Tap the heart on a piece to save it here.</p><a class="btn btn--sm" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a>') +
+        '</div>';
+    }
+    function open() {
+      draw();
+      var m = $('.menu');
+      if (m && m.open) m.close();
+      if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+    }
+    d.addEventListener('click', function (e) {
+      if (e.target === d || e.target.closest('[data-fav-close]')) { d.close(); return; }
+      var del = e.target.closest('[data-fav-del]');
+      if (!del) return;
+      var h = del.getAttribute('data-fav-del');
+      favSave(favList().filter(function (x) { return x !== h; }));
+      var heart = $('.ep-buy .heart');
+      if (heart && q('p') === h) heart.setAttribute('aria-pressed', 'false');
+      draw();
+      var next = $('[data-fav-del]', d) || $('[data-fav-close]', d);
+      if (next) next.focus();
+      toast('Removed from Favorites');
+    });
+    $$('[data-fav-open]').forEach(function (b) { b.addEventListener('click', open); });
+    paintFav();
   }
 
   /* ---------- carousel: native scroll with snap, arrows, dots, keyboard, "03 / 12" ---------- */
@@ -501,8 +556,8 @@
     var wall = n ? rail(v.list.map(function (x, i) { return exhibit(x, { eager: i < 5, from: v.from }); }).join(''), v.title, n) :
       '<div class="gallery-wall"><div class="hall-empty">' +
         '<span class="ex" aria-hidden="true">' + emptyFrame() + '</span>' +
-        '<div class="hall-empty__note"><h2>This hall is in preparation</h2><p>New ' + esc(v.hall.title.toLowerCase()) + ' are being created in the studio. A piece can also be made especially for you.</p>' +
-        '<a class="btn" href="custom.html">Custom Orders' + SVG.arrowR + '</a>' +
+        '<div class="hall-empty__note"><h2>This hall is in preparation</h2><p>New ' + esc(v.hall.title.toLowerCase().replace('apple watch', 'Apple Watch')) + ' are being created in the studio. A piece can also be made especially for you.</p>' +
+        (v.hall.slug === 'watch-bands' ? '<a class="btn" href="custom.html?form=band">Custom Band for Apple Watch' + SVG.arrowR + '</a>' : '<a class="btn" href="custom.html">Custom Orders' + SVG.arrowR + '</a>') +
         (v.hall.slug === 'watch-bands' ? '<p style="margin:16px 0 0"><a class="guide-link" href="measure.html?tab=bands">How to measure your watch band</a></p>' : '') +
         '</div></div></div>';
 
@@ -533,6 +588,11 @@
   }
 
   /* ---------- an exhibit ---------- */
+  var READY = '1–3 business days';
+  function madeStatus(t) {
+    return '<b>Made to Order</b>' + (t ? '<span>Estimated production time: ' + esc(t) + '.</span>' : '') +
+      '<span class="ep-status__note">Your piece may be completed earlier. Shipping time is not included.</span>';
+  }
   function guideTab(optName, p) {
     if (/\bring/i.test(optName) || p.hall === 'rings') return 'rings';
     if (p.hall === 'necklaces') return 'necklaces';
@@ -562,13 +622,18 @@
     var mats = specs.filter(function (l) { return dims.indexOf(l) === -1; });
     var guideDone = false;
 
+    /* ТЗ v2: a value no available variant carries stays visible, marked Out of Stock, and cannot be chosen */
+    var vars = p.variants || [];
+    function valueOut(oi, val) { return !!(SHOP && vars.length) && !vars.some(function (v) { return v.a && v.o[oi] === val; }); }
     var opts = p.opts.map(function (o, oi) {
       var guide = '';
+      var first = o.v.filter(function (val) { return !valueOut(oi, val); })[0];
       if (!guideDone && /size/i.test(o.n)) { guide = '<a class="size-guide" href="measure.html?tab=' + guideTab(o.n, p) + '">Size Guide</a>'; guideDone = true; }
       return '<fieldset class="opt"><legend><span>' + esc(o.n) + '</span>' + guide + '</legend><div class="opt__list">' +
         o.v.map(function (val, vi) {
-          var id = 'o' + oi + '-' + vi;
-          return '<input type="radio" id="' + id + '" name="o' + oi + '" value="' + esc(val) + '"' + (vi === 0 ? ' checked' : '') + '><label for="' + id + '">' + esc(val) + '</label>';
+          var id = 'o' + oi + '-' + vi, out = valueOut(oi, val);
+          return '<input type="radio" id="' + id + '" name="o' + oi + '" value="' + esc(val) + '"' + (val === (first === undefined ? o.v[0] : first) ? ' checked' : '') + (out ? ' disabled' : '') + '>' +
+            '<label for="' + id + '">' + esc(val) + (out ? '<small class="opt__out">Out of Stock</small>' : '') + '</label>';
         }).join('') + '</div></fieldset>';
     }).join('');
 
@@ -591,16 +656,16 @@
       '<div class="ep">' +
         '<div class="ep-thumbs" role="group" aria-label="Photos">' + thumbs + '</div>' +
         '<div class="ep-main">' + frame(p.imgs[0], short(p.t), { eager: true, lcp: true, pos: POS[handle], sizes: '(max-width: 760px) 100vw, 50vw' }) + '</div>' +
-        '<div class="ep-plaque">Art<span>No. ' + pad3(p.no) + '</span></div>' +
+        '<div class="ep-plaque">Art<span>No. ' + artNo(p) + '</span></div>' +
         '<span class="ep-rule" aria-hidden="true"></span>' +
         '<div class="ep-info">' +
-          '<p class="caps"><a href="hall.html?h=' + hall.slug + '">' + esc(hallName(hall)) + '</a> · Art No. ' + pad3(p.no) + '</p>' +
+          '<p class="caps"><a href="hall.html?h=' + hall.slug + '">' + esc(hallName(hall)) + '</a> · Art No. ' + artNo(p) + '</p>' +
           '<h1>' + esc(plain(p.t)) + '</h1>' +
           (coll ? '<p class="ep-coll"><a href="hall.html?c=' + coll.slug + '">from ' + esc(coll.full) + '</a></p>' : '') +
           '<p class="ep-price">' + price(p) + '</p>' +
-          '<p class="ep-status" aria-live="polite"><b>Made to Order</b>' + (made ? '<span>' + esc(made) + '</span>' : '') + '</p>' +
-          '<form data-buy>' + opts + '<div class="ep-buy"><button type="submit" class="btn btn--dark">Add to Cart</button>' +
-            '<button type="button" class="btn btn--sq heart" aria-pressed="false" aria-label="Save to wishlist">' + SVG.heart + '</button></div></form>' +
+          '<p class="ep-status" aria-live="polite">' + madeStatus(made) + '</p>' +
+          '<form data-buy>' + opts + (p.hall === 'watch-bands' ? '<a class="ep-band" href="custom.html?form=band&amp;p=' + encodeURIComponent(handle) + '">Custom Band for Apple Watch' + SVG.arrowR + '</a>' : '') + '<div class="ep-buy"><button type="submit" class="btn btn--dark">Add to Cart</button>' +
+            '<button type="button" class="btn btn--sq heart" aria-pressed="false" aria-label="Save to Favorites">' + SVG.heart + '</button></div></form>' +
           '<div class="ep-details">' +
             '<details open><summary>' + SVG.materials + 'About the Piece</summary><div class="body">' + rows(intro, ['A handmade beaded piece, woven stitch by stitch.']) + '</div></details>' +
             '<details><summary>' + SVG.materials + 'Materials &amp; Craftsmanship</summary><div class="body">' + rows(mats, ['Handwoven from Japanese Miyuki beads, stitch by stitch.']) + '</div></details>' +
@@ -631,13 +696,22 @@
     var buyBtns = [$('.ep-buy .btn--dark', host), $('.buybar .btn', host)];
     /* FAQ: ready-to-ship pieces are marked In Stock with the quantity. That needs "Track quantity" on the variant in Shopify;
        untracked pieces (or tracked ones at 0 that keep selling) stay Made to Order */
-    var status = $('.ep-status', host), madeHtml = status.innerHTML;
+    var status = $('.ep-status', host);
+    /* a variant's own production time (variant metafield) wins over the piece's */
+    function madeOf(v) { return (v && v.m) || made; }
     function paintBuy() {
       if (!SHOP) return;
       var v = variant(), ok = !!(v && v.a);
-      buyBtns.forEach(function (b) { b.disabled = !ok; b.textContent = ok ? 'Add to Cart' : 'Sold Out'; });
-      status.innerHTML = !ok ? '<b>Sold Out</b><span>Available as a <a href="custom.html">custom order</a></span>' :
-        v.q > 0 ? '<b>In Stock</b><span>' + v.q + ' available · ready to ship</span>' : madeHtml;
+      buyBtns.forEach(function (b) { b.disabled = !ok; b.textContent = ok ? 'Add to Cart' : 'Out of Stock'; });
+      status.innerHTML = !ok ? '<b>Out of Stock</b><span>Available as a <a href="custom.html">custom order</a></span>' :
+        v.q > 0 ? '<b>In Stock</b><span>' + v.q + ' available · ready to ship in ' + READY + '.</span>' : madeStatus(madeOf(v));
+    }
+    /* ТЗ v2: the same time travels with the piece as a line item property, so the Shopping Bag, Checkout (Shop Pay too)
+       and the order emails show each piece's own time; properties without a leading "_" are shown to the buyer */
+    function lineProps(v) {
+      if (v.q > 0) return { 'Availability': 'Ready to ship in ' + READY };
+      var t = madeOf(v);
+      return t ? { 'Estimated production time': t + ' · may be completed earlier · shipping time not included' } : { 'Availability': 'Made to Order' };
     }
     form.addEventListener('change', paintBuy);
     paintBuy();
@@ -647,7 +721,7 @@
       var v = variant();
       if (!v || !v.a || busy) return;
       busy = true;
-      fetch(SHOP.routes.cartAdd, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ items: [{ id: v.id, quantity: 1 }] }) })
+      fetch(SHOP.routes.cartAdd, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ items: [{ id: v.id, quantity: 1, properties: lineProps(v) }] }) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); })
         .then(function () { return fetch(SHOP.routes.cartJs, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }); })
         .then(function (c) { SHOP.cartCount = c.item_count; paintCart(); toast(short(p.t) + ' added to your bag'); })
@@ -669,19 +743,18 @@
     window.addEventListener('scroll', paintBar, { passive: true });
     paintBar();
     var heart = $('.heart', host);
-    var saved = JSON.parse(localStorage.getItem('bp-wish') || '[]');
-    heart.setAttribute('aria-pressed', saved.indexOf(handle) > -1 ? 'true' : 'false');
+    heart.setAttribute('aria-pressed', favList().indexOf(handle) > -1 ? 'true' : 'false');
     heart.addEventListener('click', function () {
       var on = heart.getAttribute('aria-pressed') !== 'true';
-      saved = saved.filter(function (x) { return x !== handle; }); if (on) saved.push(handle);
-      localStorage.setItem('bp-wish', JSON.stringify(saved)); heart.setAttribute('aria-pressed', on ? 'true' : 'false');
-      toast(on ? 'Saved to your wishlist in the Shopping Bag' : 'Removed from your wishlist');
+      var saved = favList().filter(function (x) { return x !== handle; });
+      if (on) saved.push(handle);
+      favSave(saved); heart.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toast(on ? 'Saved to Favorites' : 'Removed from Favorites');
     });
     setupMapDialog(hall.slug);
   }
 
   /* ---------- Custom Orders: client-side only, nothing is sent ---------- */
-  var CASES = ['38 mm', '40 mm', '41 mm', '42 mm', '44 mm', '45 mm', '46 mm', '49 mm'];
   function field(id, label, input, full, hint) {
     return '<div class="field' + (full ? ' field--full' : '') + '"><label for="' + id + '">' + label + '<span class="req">*</span></label>' + input +
       (hint ? '<small>' + hint + '</small>' : '') + '<span class="field__err" id="' + id + '-err"></span></div>';
@@ -695,15 +768,7 @@
     ring: function () { return field('m-ring', 'Ring size', text('m-ring', 'e.g., US 7 or inner diameter 17.3 mm'), true); },
     set: function () { return field('m-set', 'Measurements for each piece', '<textarea class="input" id="m-set" name="m-set" placeholder="e.g., bracelet: wrist 16 cm; ring: US 7" required data-measure-input></textarea>', true); },
     band: function () {
-      return field('m-model', 'Apple Watch model', text('m-model', 'e.g., Series 9'), false) +
-        field('m-case', 'Case size', '<select class="input" id="m-case" name="m-case" required data-measure-input><option value="">Select case size</option>' + CASES.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select>', false) +
-        field('m-conn', 'Connector width', text('m-conn', 'e.g., 20 mm'), false) +
-        field('m-bwrist', 'Wrist circumference', text('m-bwrist', 'e.g., 16 cm'), false) +
-        (SHOP ? '<div class="field field--full"><span class="field__label">Measurement photos</span><p class="form__hint">After we reply, simply attach a photo of your band next to a ruler and of the connector width to the email.</p></div>' :
-        '<div class="field field--full"><span class="field__label">Measurement photos</span><div class="band-photos">' +
-          '<label class="drop">' + SVG.upload + '<b>Band length photo</b><span>Your current band laid flat next to a ruler</span><input type="file" accept=".jpg,.jpeg,.png,.heic" data-files><span class="drop__files"></span></label>' +
-          '<label class="drop">' + SVG.upload + '<b>Connector photo</b><span>The connector width next to a ruler</span><input type="file" accept=".jpg,.jpeg,.png,.heic" data-files><span class="drop__files"></span></label>' +
-        '</div></div>');
+      return '<div class="field field--full"><p class="form__hint">For a band for Apple Watch, please use the <a href="custom.html?form=band">Custom Band for Apple Watch</a> form: it has the clasp, connector and size options and takes your measurement photos.</p></div>';
     },
     other: function () { return field('m-other', 'Measurements', text('m-other', 'Enter the measurements that matter for your piece'), true); }
   };
@@ -791,6 +856,7 @@
   }
 
   function renderCustom() {
+    if (q('form') === 'band') { renderBand(); return; }
     var form = $('[data-custom]');
     if (!form) return;
     function thanks() {
@@ -866,6 +932,195 @@
       });
       var btn = $('[type=submit]', form); if (btn) btn.disabled = true;
       HTMLFormElement.prototype.submit.call(form);
+    });
+  }
+
+  /* ---------- Custom Band for Apple Watch: its own form, sent with the photos to the requests server (bp-requests) ---------- */
+  /* models and case sizes as Apple lists them: support.apple.com/en-us/108056 (checked December 2026) */
+  var WATCHES = [
+    ['Apple Watch Series 12', [42, 46]], ['Apple Watch Ultra 4', [49]], ['Apple Watch Series 11', [42, 46]], ['Apple Watch SE 3', [40, 44]],
+    ['Apple Watch Ultra 3', [49]], ['Apple Watch Series 10', [42, 46]], ['Apple Watch Ultra 2', [49]], ['Apple Watch Series 9', [41, 45]],
+    ['Apple Watch Ultra', [49]], ['Apple Watch Series 8', [41, 45]], ['Apple Watch SE 2', [40, 44]], ['Apple Watch Series 7', [41, 45]],
+    ['Apple Watch Series 6', [40, 44]], ['Apple Watch SE', [40, 44]], ['Apple Watch Series 5', [40, 44]], ['Apple Watch Series 4', [40, 44]],
+    ['Apple Watch Series 3', [38, 42]], ['Apple Watch Series 2', [38, 42]], ['Apple Watch Series 1', [38, 42]], ['Apple Watch (1st generation)', [38, 42]]
+  ];
+  var API = window.BP_API !== undefined ? window.BP_API : (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://' + location.hostname + ':8002' : '');
+  var MB = 1024 * 1024, PHOTO_MAX = 25 * MB, SEND_MAX = 55 * MB;
+
+  /* :disabled also sees a control switched off by its fieldset (the hidden clasp branch); .disabled does not */
+  function off(el) { return el.matches(':disabled'); }
+  function liveErr(form, name) {
+    return $$('[data-err="' + name + '"]', form).filter(function (el) { var fs = el.closest('fieldset[disabled]'); return !fs; })[0] || null;
+  }
+  function showErr(form, name, msg, el) {
+    var err = liveErr(form, name);
+    if (err) {
+      if (!err.id) err.id = 'err-' + name + '-' + Math.random().toString(36).slice(2, 7);
+      err.textContent = msg || '';
+    }
+    $$('[name="' + name + '"]', form).forEach(function (x) {
+      if (off(x)) return;
+      x.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (msg && err) x.setAttribute('aria-describedby', err.id); else x.removeAttribute('aria-describedby');
+    });
+    return err;
+  }
+  /* a radio group is brought into view from its legend, so the photos and the message under them are both seen */
+  function reveal(el) {
+    var target = el.type === 'radio' ? el.closest('fieldset') : el;
+    el.focus({ preventScroll: true });
+    target.scrollIntoView({ block: el.type === 'radio' ? 'start' : 'center', behavior: reduce ? 'auto' : 'smooth' });
+  }
+  function clearErrs(form) { $$('[data-err]', form).forEach(function (e) { e.textContent = ''; }); $$('[aria-invalid]', form).forEach(function (x) { x.setAttribute('aria-invalid', 'false'); }); }
+  function message(el) {
+    if (el.validity.valueMissing) return el.type === 'radio' ? 'Please choose one of the options.' : el.type === 'file' ? 'Please upload this photo.' : 'Please fill in this field.';
+    if (el.validity.typeMismatch && el.type === 'email') return 'Please enter a valid email address.';
+    if (el.validity.patternMismatch && el.name === 'band_length_cm') return 'Please enter the length in centimetres, for example 16.5.';
+    return el.validationMessage;
+  }
+  /* checks every enabled control once per name; returns the first one that failed. A radio group is answered only by
+     an enabled choice: a Gold left checked in the hidden slider branch must not count for the magnetic style */
+  function checkForm(form) {
+    var seen = {}, first = null;
+    clearErrs(form);
+    $$('input, select, textarea', form).forEach(function (el) {
+      if (!el.name || off(el) || el.type === 'hidden' || seen[el.name] || el.closest('.hp')) return;
+      seen[el.name] = true;
+      var bad = el.type === 'radio' ?
+        ($$('input[name="' + el.name + '"]', form).some(function (r) { return r.required && !off(r); }) && !$('input[name="' + el.name + '"]:checked:not(:disabled)', form) ? 'Please choose one of the options.' : '') :
+        (el.checkValidity() ? '' : message(el));
+      if (bad) { showErr(form, el.name, bad); if (!first) first = el; }
+    });
+    return first;
+  }
+  function watchBandFile(input) {
+    input.addEventListener('change', function () {
+      var out = input.parentNode.querySelector('.drop__files'), files = Array.prototype.slice.call(input.files || []);
+      var max = Number(input.getAttribute('data-max') || 1);
+      var err = files.length > max ? 'Please choose up to ' + max + ' files.' :
+        files.some(function (f) { return f.size > PHOTO_MAX; }) ? 'Each photo must be up to 25 MB.' :
+        files.some(function (f) { return f.type && !/^image\//.test(f.type); }) ? 'Please choose a photo (JPG, PNG or HEIC).' : '';
+      out.textContent = err ? '' : files.map(function (f) { return f.name; }).join(', ');
+      input.setCustomValidity(err);
+      showErr(input.form, input.name, err);
+    });
+  }
+  function send(url, form, btn, label) {
+    return new Promise(function (resolve, reject) {
+      var x = new XMLHttpRequest();
+      x.open('POST', url);
+      x.responseType = 'json';
+      x.upload.addEventListener('progress', function (e) { if (e.lengthComputable && e.total > 200000) btn.textContent = 'Sending… ' + Math.round(e.loaded / e.total * 100) + '%'; });
+      x.onload = function () { resolve({ status: x.status, body: x.response || {} }); };
+      x.onerror = x.ontimeout = function () { reject(new Error('network')); };
+      x.timeout = 600000;
+      x.send(new FormData(form));
+      btn.disabled = true; btn.textContent = label;
+    });
+  }
+  function bandThanks(card, title, text, ref) {
+    card.innerHTML = '<div class="thanks" tabindex="-1"><p class="caps">Request received</p><h2>' + title + '</h2><p>' + text + '</p>' +
+      (ref ? '<p class="thanks__ref">Your request number: <b>' + esc(ref) + '</b></p>' : '') +
+      '<p class="thanks__sign">Beads Poetry Boutique</p><a class="btn" href="index.html">Return to the Main Hall' + SVG.arrowR + '</a>' +
+      (API ? '' : '<p class="form__req" style="margin-top:22px">Prototype preview: this form is not connected yet, nothing was sent.</p>') + '</div>';
+    $('.thanks', card).focus();
+    card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+  function submitTo(path, form, alertBox, onOk) {
+    var btn = $('[type=submit]', form), label = btn.innerHTML;
+    alertBox.hidden = true;
+    var first = checkForm(form);
+    var total = $$('input[type=file]', form).filter(function (f) { return !off(f); }).reduce(function (s, f) {
+      return s + Array.prototype.reduce.call(f.files || [], function (t, x) { return t + x.size; }, 0);
+    }, 0);
+    if (!first && total > SEND_MAX) { alertBox.textContent = 'The photos are too large to send together (over 55 MB). Please choose smaller copies.'; alertBox.hidden = false; first = alertBox; }
+    if (first) { if (first === alertBox) { alertBox.scrollIntoView({ block: 'center' }); } else reveal(first); return; }
+    if (!API) { onOk(''); return; }
+    send(API + path, form, btn, 'Sending…').then(function (r) {
+      if (r.status === 200 && r.body.ok) { onOk(r.body.reference); return; }
+      btn.disabled = false; btn.innerHTML = label;
+      var errs = r.body.errors || {}, names = Object.keys(errs);
+      names.forEach(function (n) { showErr(form, n, errs[n]); });
+      var bad = names.map(function (n) { return $$('[name="' + n + '"]', form).filter(function (x) { return !off(x); })[0]; }).filter(Boolean)[0];
+      if (bad) { reveal(bad); return; }
+      alertBox.textContent = r.body.error || (names.length ? 'Please check the highlighted fields.' : 'Something went wrong. Please try again, or write to beadspoetry@gmail.com.');
+      alertBox.hidden = false; alertBox.scrollIntoView({ block: 'center' });
+    }).catch(function () {
+      btn.disabled = false; btn.innerHTML = label;
+      alertBox.textContent = 'We could not send your request. Please check your connection and try again, or write to beadspoetry@gmail.com.';
+      alertBox.hidden = false; alertBox.scrollIntoView({ block: 'center' });
+    });
+  }
+
+  function renderBand() {
+    var card = $('[data-band]'), form = $('[data-band-form]'), helpForm = $('[data-help-form]');
+    if (!card || !form) return;
+    $$('.form-card').forEach(function (c) { if (c !== card) c.hidden = true; });
+    card.hidden = false;
+    var h1 = $('#co-title'); if (h1) h1.textContent = 'Custom Band for Apple Watch';
+    document.title = 'Custom Band for Apple Watch — Custom Orders | Beads Poetry Boutique';
+
+    var handle = q('p'), piece = handle && products[handle];
+    var design = piece ? plain(piece.t) : (q('design') || '');
+    $('#b-design', form).value = design;
+    $('[data-band-source]', form).value = piece ? handle : '';
+    $('[data-help-design]', helpForm).value = design;
+    $('[data-help-source]', helpForm).value = piece ? handle : '';
+
+    var model = $('[data-band-model]', form), size = $('[data-band-case]', form);
+    model.insertAdjacentHTML('beforeend', WATCHES.map(function (w) { return '<option>' + esc(w[0]) + '</option>'; }).join(''));
+    model.addEventListener('change', function () {
+      var w = WATCHES.filter(function (x) { return x[0] === model.value; })[0], keep = size.value;
+      size.innerHTML = w ? (w[1].length > 1 ? '<option value="">Select case size</option>' : '') + w[1].map(function (mm) { return '<option' + (keep === mm + ' mm' ? ' selected' : '') + '>' + mm + ' mm</option>'; }).join('') : '<option value="">Select your model first</option>';
+      size.disabled = !w;
+      if (size.value) showErr(form, 'case_size', '');
+    });
+
+    function paint() {
+      var clasp = ($('input[name="clasp_type"]:checked', form) || {}).value || '';
+      var fit = ($('input[name="fit_method"]:checked', form) || {}).value || '';
+      $$('[data-branch]', form).forEach(function (b) { var on = b.getAttribute('data-branch') === clasp; b.hidden = !on; b.disabled = !on; });
+      $$('[data-sub]', form).forEach(function (b) { var on = clasp === 'magnetic' && b.getAttribute('data-sub') === fit; b.hidden = !on; b.disabled = !on; });
+    }
+    form.addEventListener('change', function (e) {
+      if (e.target.name === 'clasp_type' || e.target.name === 'fit_method') paint();
+      if (e.target.type === 'radio' || e.target.tagName === 'SELECT') showErr(form, e.target.name, '');
+    });
+    form.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true' && e.target.checkValidity()) showErr(form, e.target.name, ''); });
+    paint();
+    $$('[data-band-file]', form).forEach(watchBandFile);
+    var date = $('#b-date', form), tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    date.min = tomorrow.toISOString().slice(0, 10);
+
+    var country = $('#b-country', form), city = $('#b-city', form), note = $('#b-country-note', form);
+    var cityBox = combo(city, function () { var l = CITIES[country.value] ? CITIES[country.value].split('|') : []; return { pinned: [], rest: l, all: l }; }, false);
+    combo(country, function () { return { pinned: PINNED, rest: COUNTRIES, all: PINNED.concat(COUNTRIES) }; }, true, function (v, was) {
+      note.hidden = !v || PINNED.indexOf(v) >= 0;
+      city.placeholder = CITIES[v] ? 'Start typing your city' : 'Enter your city';
+      if (was && v !== was) { city.value = ''; cityBox.reset(); }
+    });
+
+    function toHelp(on) {
+      form.hidden = on; helpForm.hidden = !on;
+      var email = $('#b-email', form).value;
+      if (on && email && !$('#h-email', helpForm).value) $('#h-email', helpForm).value = email;
+      card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      (on ? $('#h-email', helpForm) : $('[data-band-help-open]', form)).focus({ preventScroll: true });
+    }
+    $('[data-band-help-open]', form).addEventListener('click', function () { toHelp(true); });
+    $('[data-band-help-close]', helpForm).addEventListener('click', function () { toHelp(false); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      submitTo('/api/band-request/', form, $('[data-band-alert]', form), function (ref) {
+        bandThanks(card, 'Thank you for your request.', 'Your custom order inquiry has been received. We will review your vision and contact you by email to discuss the details.', ref);
+      });
+    });
+    helpForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      submitTo('/api/help-request/', helpForm, $('[data-help-alert]', helpForm), function (ref) {
+        bandThanks(card, 'Thank you for your message.', 'We will contact you by email to help with the measurements.', ref);
+      });
     });
   }
 
@@ -958,7 +1213,7 @@
     ['Are your pieces ready to ship or made to order?', ['Most of our jewelry is Made to Order and individually handcrafted after your order is placed.', 'Ready-to-ship pieces are marked as In Stock, with the available quantity displayed on the product page.']],
     ['How long does it take to create my jewelry?', ['Each made-to-order piece has an estimated Production Time specified on its product page. Please allow the indicated time for your jewelry to be handcrafted.', 'Production time does not include shipping. More intricate designs and custom orders may require additional time.']],
     ['How do I place an order?', ['Explore our gallery, select your preferred piece, choose the available options, and proceed to checkout.', 'For personalized designs, please visit our ' + lnk('custom.html', 'Custom Orders') + ' page.']],
-    ['Do you accept custom orders?', ['Yes. We offer individually handcrafted jewelry tailored to your preferences, measurements, and personal style.', 'Please complete our ' + lnk('custom.html', 'Custom Order Form') + ' to submit your request. We will contact you to discuss the design, pricing, and estimated production time.', 'Please note that all custom and personalized orders are final sale, non-refundable, and non-exchangeable, except where required by applicable law.']],
+    ['Do you accept custom orders?', ['Yes. We offer individually handcrafted jewelry tailored to your preferences, measurements, and personal style.', 'Please complete our ' + lnk('custom.html', 'Custom Order Form') + ' to submit your request. We will contact you to discuss the design, pricing, and estimated production time.', 'Please note that all custom and personalized orders are final sale, non-refundable, and non-exchangeable, except where required by applicable law.', 'Changes to a custom order can be requested only within the first 5 business days after you receive our confirmation that your order has been accepted.']],
     ['Can I customize an existing design?', ['Yes. Depending on the design, colors, dimensions, materials, and other details may be customized.', 'Please submit a ' + lnk('custom.html', 'custom order request') + ' to discuss the available options.', 'Customized pieces are considered custom orders and are subject to our custom order policy.']],
     ['How do I choose the correct size?', ['Please refer to our ' + lnk('measure.html', 'Measurement Guides') + ' for detailed instructions on measuring rings, bracelets, necklaces, and bands for Apple Watch.', 'Accurate measurements are especially important for individually crafted pieces.']],
     ['What if I need help with measurements?', ['We are happy to assist you. Please ' + lnk('info.html?p=contact', 'contact us') + ' or select <em>I need help with measurements</em> when completing your ' + lnk('custom.html', 'custom order request') + '.']],
@@ -989,6 +1244,13 @@
     var key = INFO[q('p')] ? q('p') : 'about';
     var v = INFO[key];
     if (!SHOP) document.title = v[1] + ' | Beads Poetry Boutique';
+    /* text Aida writes in Online Store > Pages replaces the built-in text (About, FAQ, the Contact intro); empty keeps ours */
+    var own = SHOP && /^(about|faq|contact)$/.test(key) ? String(window.BP_TEXT || '').trim() : '';
+    if (own) {
+      var heads = { about: ['About the Artist', 'Aida Dunganova'], faq: ['Client Services', 'Frequently Asked Questions'], contact: ['Client Services', 'Contact'] }[key];
+      $('[data-info]').innerHTML = '<header class="head head--center"><p class="caps">' + heads[0] + '</p><h1>' + heads[1] + '</h1></header><span class="rule" aria-hidden="true"></span>' +
+        '<div class="rte page-rte">' + own + '</div>' + (key === 'contact' ? '' : '<div class="info"><a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a></div>');
+    } else
     $('[data-info]').innerHTML = key === 'about' ? aboutPage() : key === 'faq' ? faqPage() : '<header class="head head--center"><p class="caps">' + esc(v[0]) + '</p><h1>' + esc(v[1]) + '</h1></header><span class="rule" aria-hidden="true"></span>' +
       '<div class="info"><p>' + esc(v[2]) + '</p>' + (v[3] || '') + (key === 'contact' ? '' : '<a class="btn" href="gallery.html">Visit the Gallery' + SVG.arrowR + '</a>') + '</div>' +
       (key === 'bag' ? '<div data-wish></div>' : '');
@@ -1017,8 +1279,8 @@
     try { saved = JSON.parse(localStorage.getItem('bp-wish') || '[]'); } catch (e) { /* storage blocked */ }
     saved = saved.filter(function (h) { return products[h]; });
     if (!saved.length) return;
-    slot.innerHTML = '<section class="band wish-band" aria-labelledby="wish-title"><div class="band__head"><h2 id="wish-title">Your Wishlist</h2></div>' +
-      rail(saved.map(function (h) { return exhibit(h, { sizes: '(max-width: 760px) 280px, 220px' }); }).join(''), 'Your wishlist', saved.length) + '</section>';
+    slot.innerHTML = '<section class="band wish-band" aria-labelledby="wish-title"><div class="band__head"><h2 id="wish-title">Your Favorites</h2></div>' +
+      rail(saved.map(function (h) { return exhibit(h, { sizes: '(max-width: 760px) 280px, 220px' }); }).join(''), 'Your Favorites', saved.length) + '</section>';
     setupRail($('.gallery-wall', slot));
   }
 
@@ -1084,6 +1346,7 @@
     img.addEventListener('error', show, { once: true });
   });
   setupMenu(cur);
+  setupFavorites();
   if (SHOP) shopLinks(page);
   /* the footer's Intellectual Property link (#ip) on Shopify's Terms page: that text has no anchors, so find its heading */
   if (SHOP && location.hash === '#ip' && !document.getElementById('ip')) {

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=327b4fa2">
+<link rel="stylesheet" href="styles.css?v=7254fbb4">
 </head>
 <body data-page="custom">
 <a class="skip" href="#main">Skip to content</a>
@@ -34,13 +34,18 @@
 </header>
 <dialog class="menu" aria-label="Menu">
   <div class="menu__inner">
-    <div class="menu__top"><img src="img/logo.png" alt="Beads Poetry Boutique" width="96" height="40"><button type="button" class="icon-btn" aria-label="Close menu" data-menu-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="menu__top"><img src="img/logo.png" alt="Beads Poetry Boutique" width="96" height="40">
+      <div class="menu__icons">
+        <a class="icon-btn" href="info.html?p=search" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+        <button type="button" class="icon-btn" aria-label="Favorites" data-fav-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/></svg><span class="cart-count" data-fav-count hidden>0</span></button>
+        <a class="icon-btn" href="info.html?p=bag" aria-label="Shopping Bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span class="cart-count" data-cart-count hidden>0</span></a>
+        <button type="button" class="icon-btn" aria-label="Close menu" data-menu-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
     <nav class="menu__nav" aria-label="Menu">
       <a href="index.html">Main Hall</a>
       <a href="gallery.html">The Gallery</a>
-    </nav>
-    <div class="menu__map" data-map-slot></div>
-    <nav class="menu__nav" aria-label="More">
+      <ul class="menu__halls" data-halls-slot></ul>
       <a href="collections.html">Collections</a>
       <a href="custom.html">Custom Orders</a>
       <a href="measure.html">Measurement Guide</a>
@@ -48,10 +53,10 @@
       <a href="info.html?p=contact">Contact</a>
     </nav>
     <div class="menu__tools">
-      <a href="info.html?p=search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span></a>
-      <span class="menu__off" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span>My Account</span></span>
-      <a href="info.html?p=bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11.5h-11z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg><span>Shopping Bag</span></a>
-      <span class="menu__currency">Canada · CAD $</span>
+      <a href="info.html?p=account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg><span>My Account</span></a>
+      <label class="menu__currency"><span class="sr-only">Country and currency</span>
+        <select><option>Canada · CAD $</option><option>United States · USD $</option><option>Australia · AUD $</option><option>New Zealand · NZD $</option></select>
+      </label>
     </div>
   </div>
 </dialog>
@@ -86,6 +91,117 @@
           <button type="submit" class="btn btn--dark">Submit Your Request <svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></button>
           <p class="form__note">Your request will be personally reviewed. I will contact you by email to discuss the details, pricing and production time.</p>
           <p class="form__req">* Required fields</p>
+        </div>
+      </form>
+    </div>
+    <div class="panel form-card band-card" data-band hidden>
+      <form class="form" data-band-form novalidate>
+        <div class="form__errors field--full" role="alert" data-band-alert hidden></div>
+        <div class="hp" aria-hidden="true"><label for="b-website">Website</label><input id="b-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <input type="hidden" name="source_product" data-band-source>
+        <div class="field"><label for="b-name">Full Name<span class="req">*</span></label><input class="input" id="b-name" name="full_name" autocomplete="name" placeholder="Enter your name" required><span class="field__err" data-err="full_name"></span></div>
+        <div class="field"><label for="b-email">Email Address<span class="req">*</span></label><input class="input" id="b-email" name="email" type="email" autocomplete="email" placeholder="Enter your email" required><span class="field__err" data-err="email"></span></div>
+        <div class="field"><label for="b-country">Shipping Country<span class="req">*</span></label>
+          <div class="combo"><input class="input" id="b-country" name="shipping_country" placeholder="Start typing your country" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="b-country-list"><ul class="combo__list" id="b-country-list" role="listbox" aria-label="Countries" hidden></ul></div><small id="b-country-note" hidden>Shipping to this country will be confirmed by email.</small><span class="field__err" data-err="shipping_country"></span></div>
+        <div class="field"><label for="b-city">Shipping City<span class="req">*</span></label><div class="combo"><input class="input" id="b-city" name="shipping_city" autocomplete="off" placeholder="Choose a country first, or type your city" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="b-city-list"><ul class="combo__list" id="b-city-list" role="listbox" aria-label="Cities" hidden></ul></div><span class="field__err" data-err="shipping_city"></span></div>
+        <div class="field field--full"><label for="b-design">Design / Pattern</label><input class="input" id="b-design" name="design" placeholder="e.g., the name of a band from the Gallery"><span class="field__err" data-err="design"></span></div>
+        <div class="field"><label for="b-model">Apple Watch Series / Model<span class="req">*</span></label><select class="input" id="b-model" name="watch_model" required data-band-model><option value="">Select your model</option></select><span class="field__err" data-err="watch_model"></span></div>
+        <div class="field"><label for="b-case">Apple Watch Case Size (mm)<span class="req">*</span></label><select class="input" id="b-case" name="case_size" required data-band-case disabled><option value="">Select your model first</option></select><small>The case size is engraved on the back of your watch.</small><span class="field__err" data-err="case_size"></span></div>
+
+        <fieldset class="pick field--full"><legend>Clasp Type<span class="req">*</span></legend>
+          <div class="pick__list pick__list--2">
+            <input type="radio" id="b-ct-slider" name="clasp_type" value="slider" required><label for="b-ct-slider"><img src="img/hardware/slider-gold.webp" alt="" width="460" height="300" loading="lazy"><span>Adjustable Slider Clasp</span></label>
+            <input type="radio" id="b-ct-magnetic" name="clasp_type" value="magnetic"><label for="b-ct-magnetic"><img src="img/hardware/clasp-gold-matte.webp" alt="" width="355" height="260" loading="lazy"><span>Fixed Magnetic Clasp</span></label>
+          </div><span class="field__err" data-err="clasp_type"></span></fieldset>
+
+        <fieldset class="band-branch field--full" data-branch="slider" disabled hidden>
+          <fieldset class="pick"><legend>Clasp Color<span class="req">*</span></legend>
+            <div class="pick__list pick__list--2">
+              <input type="radio" id="b-sl-gold" name="clasp_style" value="gold" required><label for="b-sl-gold"><img src="img/hardware/slider-gold.webp" alt="" width="460" height="300" loading="lazy"><span>Gold</span></label>
+              <input type="radio" id="b-sl-silver" name="clasp_style" value="silver"><label for="b-sl-silver"><img src="img/hardware/slider-silver.webp" alt="" width="460" height="290" loading="lazy"><span>Silver</span></label>
+            </div><span class="field__err" data-err="clasp_style"></span></fieldset>
+          <fieldset class="opt"><legend><span>Wrist Size<span class="req">*</span></span><a class="size-guide" href="measure.html?tab=bracelets" target="_blank" rel="noopener">How to measure your wrist</a></legend>
+            <div class="opt__list opt__list--sizes">
+              <input type="radio" id="b-ss-s" name="standard_size" value="S" required><label for="b-ss-s">S<small>14.5–15.5 cm</small></label>
+              <input type="radio" id="b-ss-m" name="standard_size" value="M"><label for="b-ss-m">M<small>15.5–17 cm</small></label>
+              <input type="radio" id="b-ss-l" name="standard_size" value="L"><label for="b-ss-l">L<small>17–19.5 cm</small></label>
+              <input type="radio" id="b-ss-xl" name="standard_size" value="XL"><label for="b-ss-xl">XL<small>19.5–21.5 cm</small></label>
+            </div><span class="field__err" data-err="standard_size"></span></fieldset>
+        </fieldset>
+
+        <fieldset class="band-branch field--full" data-branch="magnetic" disabled hidden>
+          <fieldset class="pick"><legend>Magnetic Clasp Style<span class="req">*</span></legend>
+            <div class="pick__list">
+              <input type="radio" id="b-mc-1" name="clasp_style" value="Gold Matte" required><label for="b-mc-1"><img src="img/hardware/clasp-gold-matte.webp" alt="" width="355" height="260" loading="lazy"><span>Gold Matte</span></label>
+              <input type="radio" id="b-mc-2" name="clasp_style" value="Silver Glossy"><label for="b-mc-2"><img src="img/hardware/clasp-silver-glossy.webp" alt="" width="360" height="240" loading="lazy"><span>Silver Glossy</span></label>
+              <input type="radio" id="b-mc-3" name="clasp_style" value="Black Matte"><label for="b-mc-3"><img src="img/hardware/clasp-black-matte.webp" alt="" width="360" height="260" loading="lazy"><span>Black Matte</span></label>
+              <input type="radio" id="b-mc-4" name="clasp_style" value="Gold Textured"><label for="b-mc-4"><img src="img/hardware/clasp-gold-textured.webp" alt="" width="355" height="280" loading="lazy"><span>Gold Textured</span></label>
+              <input type="radio" id="b-mc-5" name="clasp_style" value="Silver Textured"><label for="b-mc-5"><img src="img/hardware/clasp-silver-textured.webp" alt="" width="355" height="280" loading="lazy"><span>Silver Textured</span></label>
+            </div><span class="field__err" data-err="clasp_style"></span></fieldset>
+          <fieldset class="opt"><legend><span>Sizing<span class="req">*</span></span></legend>
+            <div class="opt__list">
+              <input type="radio" id="b-fm-custom" name="fit_method" value="custom" required><label for="b-fm-custom">Custom Fit</label>
+              <input type="radio" id="b-fm-standard" name="fit_method" value="standard"><label for="b-fm-standard">Standard Size / I don’t have a band to measure</label>
+            </div><span class="field__err" data-err="fit_method"></span></fieldset>
+          <fieldset class="band-sub" data-sub="custom" disabled hidden>
+            <div class="field"><label for="b-length">Total Band Length (cm)<span class="req">*</span></label><input class="input" id="b-length" name="band_length_cm" inputmode="decimal" placeholder="e.g., 16.5" required pattern="\s*\d{1,2}([.,]\d)?\s*"><a class="size-guide" href="measure.html?tab=bands" target="_blank" rel="noopener">How to Measure Band Length</a><span class="field__err" data-err="band_length_cm"></span></div>
+            <div class="band-photos">
+              <div class="field"><span class="field__label">Upload Band Length Photo<span class="req">*</span></span><label class="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1-.6-8A6 6 0 0 1 17 8.5 4.8 4.8 0 0 1 18 18h-1"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><b>Band length photo</b><span>Your current band laid flat next to a ruler</span><input type="file" name="photo_band_length" accept="image/jpeg,image/png,image/heic,image/heif,image/webp,.heic,.heif" required data-band-file><span class="drop__files"></span></label><span class="field__err" data-err="photo_band_length"></span></div>
+              <div class="field"><span class="field__label">Upload Connector Width Photo<span class="req">*</span></span><label class="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1-.6-8A6 6 0 0 1 17 8.5 4.8 4.8 0 0 1 18 18h-1"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><b>Connector width photo</b><span>The connector next to a ruler</span><input type="file" name="photo_connector_width" accept="image/jpeg,image/png,image/heic,image/heif,image/webp,.heic,.heif" required data-band-file><span class="drop__files"></span></label><span class="field__err" data-err="photo_connector_width"></span></div>
+            </div>
+          </fieldset>
+          <fieldset class="band-sub opt" data-sub="standard" disabled hidden><legend><span>Wrist Size<span class="req">*</span></span><a class="size-guide" href="measure.html?tab=bracelets" target="_blank" rel="noopener">How to measure your wrist</a></legend>
+            <div class="opt__list opt__list--sizes">
+              <input type="radio" id="b-ms-s" name="standard_size" value="S" required><label for="b-ms-s">S<small>14.5–15.5 cm</small></label>
+              <input type="radio" id="b-ms-m" name="standard_size" value="M"><label for="b-ms-m">M<small>15.5–17 cm</small></label>
+              <input type="radio" id="b-ms-l" name="standard_size" value="L"><label for="b-ms-l">L<small>17–19.5 cm</small></label>
+              <input type="radio" id="b-ms-xl" name="standard_size" value="XL"><label for="b-ms-xl">XL<small>19.5–21.5 cm</small></label>
+            </div><span class="field__err" data-err="standard_size"></span></fieldset>
+          <fieldset class="opt"><legend><span>Preferred Fit<span class="req">*</span></span></legend>
+            <div class="opt__list">
+              <input type="radio" id="b-pf-snug" name="preferred_fit" value="snug" required><label for="b-pf-snug">Snug</label>
+              <input type="radio" id="b-pf-comf" name="preferred_fit" value="comfortable"><label for="b-pf-comf">Comfortable</label>
+              <input type="radio" id="b-pf-loose" name="preferred_fit" value="loose"><label for="b-pf-loose">Loose</label>
+            </div><span class="field__err" data-err="preferred_fit"></span></fieldset>
+        </fieldset>
+
+        <fieldset class="pick field--full"><legend>Connector Color<span class="req">*</span></legend>
+          <div class="pick__list pick__list--4">
+            <input type="radio" id="b-cc-1" name="connector_color" value="Rose Gold" required><label for="b-cc-1"><img src="img/hardware/conn-rose-gold.webp" alt="" width="480" height="289" loading="lazy"><span>Rose Gold</span></label>
+            <input type="radio" id="b-cc-2" name="connector_color" value="Gold"><label for="b-cc-2"><img src="img/hardware/conn-gold.webp" alt="" width="480" height="283" loading="lazy"><span>Gold</span></label>
+            <input type="radio" id="b-cc-3" name="connector_color" value="Titanium Finish"><label for="b-cc-3"><img src="img/hardware/conn-titanium.webp" alt="" width="480" height="285" loading="lazy"><span>Titanium Finish</span></label>
+            <input type="radio" id="b-cc-4" name="connector_color" value="Black"><label for="b-cc-4"><img src="img/hardware/conn-black.webp" alt="" width="480" height="282" loading="lazy"><span>Black</span></label>
+          </div><small>The clasp color and the connector color are chosen separately.</small><span class="field__err" data-err="connector_color"></span></fieldset>
+        <fieldset class="opt field--full"><legend><span>Connector Width<span class="req">*</span></span><a class="size-guide" href="measure.html?tab=bands" target="_blank" rel="noopener">How to Measure Connector Width</a></legend>
+          <div class="opt__list">
+            <input type="radio" id="b-cw-3" name="connector_width" value="3" required><label for="b-cw-3">3 cm</label>
+            <input type="radio" id="b-cw-35" name="connector_width" value="3.5"><label for="b-cw-35">3.5 cm</label>
+          </div><span class="field__err" data-err="connector_width"></span></fieldset>
+
+        <div class="field field--full band-help"><button type="button" class="guide-link" data-band-help-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5L15.5 3 21 8.5 8.5 21z"/><path d="M7 11.5l2 2M9.5 9l1.5 1.5M12 6.5l2 2M14.5 4l1.5 1.5"/></svg>I need help with measurements <svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></button></div>
+
+        <div class="field field--full"><label for="b-prefs">Design &amp; Preferences<span class="req">*</span></label><textarea class="input" id="b-prefs" name="design_preferences" placeholder="The pattern you like, your wishes, colors and materials." required></textarea><span class="field__err" data-err="design_preferences"></span></div>
+        <div class="field field--full"><label for="b-notes">Additional Notes / Reference Images</label><textarea class="input" id="b-notes" name="additional_notes" placeholder="Anything else you would like me to know (optional)"></textarea>
+          <label class="drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18H6a4 4 0 0 1-.6-8A6 6 0 0 1 17 8.5 4.8 4.8 0 0 1 18 18h-1"/><path d="M12 12v8M9 15l3-3 3 3"/></svg><b>Upload images</b><span>JPG, PNG, HEIC (up to 25 MB each, max 3 files)</span><input type="file" name="reference_images" accept="image/jpeg,image/png,image/heic,image/heif,image/webp,.heic,.heif" multiple data-band-file data-max="3"><span class="drop__files"></span></label><span class="field__err" data-err="reference_images"></span></div>
+        <div class="field"><label for="b-date">Desired Delivery Date</label><input class="input" id="b-date" name="desired_date" type="date"><small>Optional; not a guaranteed date.</small><span class="field__err" data-err="desired_date"></span></div>
+
+        <div class="form__submit">
+          <button type="submit" class="btn btn--dark" data-band-submit>Submit Your Request <svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></button>
+          <p class="form__note">Your request will be personally reviewed. I will contact you by email to discuss the details, pricing and production time.</p>
+          <p class="form__req">* Required fields</p>
+        </div>
+      </form>
+
+      <form class="form" data-help-form novalidate hidden>
+        <div class="form__errors field--full" role="alert" data-help-alert hidden></div>
+        <div class="hp" aria-hidden="true"><label for="h-website">Website</label><input id="h-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <input type="hidden" name="design" data-help-design><input type="hidden" name="source_product" data-help-source>
+        <div class="field field--full"><h2 class="help-title">Help with Measurements</h2></div>
+        <div class="field field--full"><label for="h-email">Email Address<span class="req">*</span></label><input class="input" id="h-email" name="email" type="email" autocomplete="email" placeholder="Enter your email" required><span class="field__err" data-err="email"></span></div>
+        <div class="field field--full"><label for="h-message">Message<span class="req">*</span></label><textarea class="input" id="h-message" name="message" required>I would like to order a custom Apple Watch band and need help with measurements.</textarea><span class="field__err" data-err="message"></span></div>
+        <div class="form__submit">
+          <button type="submit" class="btn btn--dark">Request Assistance <svg class="arrow-r" viewBox="0 0 22 9" aria-hidden="true"><path d="M0 4.5h21M17 1l4 3.5L17 8"/></svg></button>
+          <button type="button" class="btn btn--sm" data-band-help-close>Back to the full form</button>
         </div>
       </form>
     </div>
@@ -146,7 +262,7 @@
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=327b4fa2"></script>
-<script src="app.js?v=327b4fa2" defer></script>
+<script src="data.js?v=7254fbb4"></script>
+<script src="app.js?v=7254fbb4" defer></script>
 </body>
 </html>

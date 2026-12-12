@@ -97,12 +97,34 @@ a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 .menu__top img { height: 40px; width: auto; }
 .menu__nav { display: flex; flex-direction: column; }
 .menu__nav a { padding: 8px 0; font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.2; text-decoration: none; }
-.menu__map { padding-top: 14px; }
-.menu__map .gmap { --room-min: 64px; }
+/* ТЗ v2 (phones): Search, Favorites and the Bag by the logo; the halls as a plain indented list under The Gallery */
+.menu__icons { display: flex; align-items: center; }
+.menu__halls { list-style: none; margin: 2px 0 8px 2px; padding: 0 0 0 16px; border-left: 1px solid rgba(var(--ink-rgb), 0.16); }
+.menu__halls a { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; font-family: var(--serif); font-size: 18px; line-height: 1.2; text-decoration: none; }
+.menu__halls a[aria-current] { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.menu__hno { flex: none; min-width: 58px; font-family: var(--sans); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .menu__tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(var(--ink-rgb), 0.14); }
 .menu__tools a, .menu__off { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 14px; text-decoration: none; }
 .menu__tools svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.3; }
 .menu__currency { display: flex; align-items: center; min-height: 40px; font-size: 14px; color: var(--muted); }
+.menu__currency select { width: 100%; min-height: 40px; padding: 0 8px; background: transparent; border: 1px solid rgba(var(--ink-rgb), 0.22); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+
+/* Favorites: a compact panel from the right; the list lives in this browser only */
+.favs { width: min(400px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--ivory); color: var(--ink); overflow-y: auto; }
+.favs[open] { animation: favs-in 0.3s var(--ease); }
+.favs::backdrop { background: rgba(35, 35, 34, 0.4); }
+@keyframes favs-in { from { transform: translateX(24px); opacity: 0; } }
+.favs__inner { display: flex; flex-direction: column; gap: 14px; padding: 14px 20px 24px; }
+.favs__top { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid rgba(var(--ink-rgb), 0.14); }
+.favs__top h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 24px; }
+.favs__list { list-style: none; margin: 0; padding: 0; }
+.favs__item { display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.1); }
+.favs__art .frame { --fw: 3px; --matp: 7px; }
+.favs__name { display: flex; flex-direction: column; gap: 3px; text-decoration: none; font-family: var(--serif); font-size: 17px; line-height: 1.2; }
+.favs__name small { font-family: var(--sans); font-size: 12.5px; color: var(--muted); }
+.favs__del svg { width: 16px; height: 16px; }
+.favs__empty { margin: 8px 0 4px; color: var(--muted); }
+.favs__inner > .btn { align-self: flex-start; }
 
 /* ---------------- the photographed room: Aida's wall, used as it is ----------------
    app.js picks the 16:9 or the 9:16 photo, scales it like `cover` without distortion and writes where
@@ -343,6 +365,9 @@ a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 .opt label:active { transform: translateY(2px); box-shadow: var(--press); }
 .opt input:checked + label { transform: translateY(2px); box-shadow: var(--press), 0 0 0 1.5px var(--ink); background: #F1EFEC; }
 .opt input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 3px; }
+.opt input:disabled + label { flex-direction: column; gap: 1px; cursor: not-allowed; opacity: 0.55; text-decoration: line-through; box-shadow: none; transform: none; }
+.opt__out { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
+.ep-status__note { flex-basis: 100%; }
 .size-guide { font-family: var(--serif); font-weight: 500; font-size: 15px; letter-spacing: 0; text-transform: none; text-underline-offset: 3px; white-space: nowrap; }
 .ep-buy { display: flex; gap: 12px; margin-top: 20px; }
 .ep-buy .btn--dark { flex: 1; }
@@ -428,6 +453,41 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
 .thanks { text-align: center; padding: 30px 10px; }
 .thanks h2 { margin: 0 0 12px; font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 3vw, 40px); }
 .thanks p { max-width: 460px; margin: 0 auto 24px; font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.4; }
+
+/* Custom Band for Apple Watch: hardware is chosen by its photo; a hidden branch is a disabled fieldset, so it never blocks sending */
+.form__hint { margin: 6px 0 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 16px; line-height: 1.4; color: var(--muted); }
+.form__errors { margin: 0 0 8px; padding: 12px 16px; border: 1px solid #8A3B2E; color: #8A3B2E; font-size: 14px; }
+.form__errors[hidden], .form-card[hidden], .form[hidden], .band-branch[hidden], .band-sub[hidden] { display: none; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.band-branch, .band-sub { display: grid; gap: 18px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.band-sub:not(.opt) { grid-template-columns: minmax(0, 1fr); }
+.band-branch > .pick, .band-branch > .opt, .band-sub.opt { margin: 0; }
+.pick { min-width: 0; margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 7px; }
+.band-card .pick, .band-card .opt { scroll-margin-top: calc(var(--header-h, 64px) + 14px); }
+.pick legend, .band-card .opt legend { margin-bottom: 10px; padding: 0; font-family: var(--serif); font-weight: 600; font-size: 17px; line-height: 1.2; letter-spacing: 0; text-transform: none; }
+.band-card .opt legend { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; width: 100%; }
+.pick small { font-size: 12.5px; color: var(--muted); }
+.pick__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pick__list--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pick__list--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pick input { position: absolute; opacity: 0; pointer-events: none; }
+.pick label { display: flex; flex-direction: column; gap: 8px; padding: 8px 8px 10px; background: var(--plate); box-shadow: var(--raise); text-align: center; font-family: var(--serif); font-weight: 500; font-size: 15px; line-height: 1.2; cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s, background 0.2s; }
+.pick label:hover { background: var(--plate-hi); }
+.pick label img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: contain; background: #fff; }
+.pick input:checked + label { transform: translateY(2px); box-shadow: var(--press), 0 0 0 1.5px var(--ink); background: #F1EFEC; }
+.pick input:focus-visible + label { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pick input[aria-invalid='true'] + label, .band-card .opt input[aria-invalid='true'] + label { box-shadow: var(--raise), 0 0 0 1px #8A3B2E; }
+.opt__list--sizes label { flex-direction: column; min-width: 92px; padding: 6px 12px; gap: 1px; }
+.opt__list--sizes small { font-size: 11px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.band-card .opt label { text-transform: none; letter-spacing: 0.02em; }
+.band-sub .size-guide, .band-card .field > .size-guide { align-self: flex-start; }
+.band-help .guide-link { padding: 0; background: none; border: 0; color: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.help-title { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 2.6vw, 32px); }
+.thanks .thanks__ref { font-style: normal; font-family: var(--sans, inherit); font-size: 15px; }
+.ep-band { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; padding: 12px 0; border-top: 1px solid rgba(var(--ink-rgb), 0.18); border-bottom: 1px solid rgba(var(--ink-rgb), 0.18);
+  font-family: var(--serif); font-weight: 600; font-size: 17px; text-decoration: none; }
+.ep-band:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 /* measurement guide: the tabs are plates, the chosen one is graphite */
 .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-bottom: 3px; }
@@ -610,6 +670,8 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
   .burger { justify-self: start; grid-column: 1; grid-row: 1; }
   .logo { justify-self: center; grid-column: 2; grid-row: 1; }
   .icons { grid-column: 3; grid-row: 1; }
+  /* ТЗ v2: the phone header is the menu, the logo and the Bag; Search and My Account live in the menu */
+  .icons .hide-sm { display: none; }
 }
 /* narrow screens: the plan and the carousel cannot stack inside one wall, so the plan alone leads into the halls (as on phones) */
 @media (max-width: 900px) {
@@ -630,6 +692,9 @@ select.input { padding-right: 38px; background: #FBFAF9 url("data:image/svg+xml,
 /* ---------------- phones ---------------- */
 @media (max-width: 760px) {
   :root { --header-h: 58px; }
+  .pick__list, .pick__list--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pick label { font-size: 14px; padding: 6px 6px 8px; }
+  .opt__list--sizes label { min-width: calc(50% - 4px); }
   .caps { letter-spacing: 0.14em; }
   .about { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 22px; }
   .about__portrait { position: static; width: min(250px, 68vw); margin: 0 auto; }
