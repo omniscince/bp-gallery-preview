@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
-<link rel="stylesheet" href="styles.css?v=eb88bb7d">
+<link rel="stylesheet" href="styles.css?v=90ff75e3">
 </head>
 <body data-page="custom">
 <a class="skip" href="#main">Skip to content</a>
@@ -104,7 +104,7 @@
         <div class="field"><label for="b-country">Shipping Country<span class="req">*</span></label>
           <div class="combo"><input class="input" id="b-country" name="shipping_country" placeholder="Start typing your country" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="b-country-list"><ul class="combo__list" id="b-country-list" role="listbox" aria-label="Countries" hidden></ul></div><small id="b-country-note" hidden>Shipping to this country will be confirmed by email.</small><span class="field__err" data-err="shipping_country"></span></div>
         <div class="field"><label for="b-city">Shipping City<span class="req">*</span></label><div class="combo"><input class="input" id="b-city" name="shipping_city" autocomplete="off" placeholder="Choose a country first, or type your city" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="b-city-list"><ul class="combo__list" id="b-city-list" role="listbox" aria-label="Cities" hidden></ul></div><span class="field__err" data-err="shipping_city"></span></div>
-        <div class="field field--full"><label for="b-design">Design / Pattern</label><input class="input" id="b-design" name="design" placeholder="e.g., the name of a band from the Gallery"><span class="field__err" data-err="design"></span></div>
+        <div class="field field--full"><label for="b-design">Design / Pattern</label><select class="input" id="b-design" name="design" data-band-design><option value="">Choose a band from the Gallery</option></select><small>Or describe your own design below.</small><span class="field__err" data-err="design"></span></div>
         <div class="field"><label for="b-model">Apple Watch Series / Model<span class="req">*</span></label><select class="input" id="b-model" name="watch_model" required data-band-model><option value="">Select your model</option></select><span class="field__err" data-err="watch_model"></span></div>
         <div class="field"><label for="b-case">Apple Watch Case Size (mm)<span class="req">*</span></label><select class="input" id="b-case" name="case_size" required data-band-case disabled><option value="">Select your model first</option></select><small>The case size is engraved on the back of your watch.</small><span class="field__err" data-err="case_size"></span></div>
 
@@ -262,7 +262,7 @@
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=eb88bb7d"></script>
-<script src="app.js?v=eb88bb7d" defer></script>
+<script src="data.js?v=90ff75e3"></script>
+<script src="app.js?v=90ff75e3" defer></script>
 </body>
 </html>

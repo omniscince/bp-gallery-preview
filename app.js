@@ -1062,7 +1062,11 @@
 
     var handle = q('p'), piece = handle && products[handle];
     var design = piece ? plain(piece.t) : (q('design') || '');
-    $('#b-design', form).value = design;
+    var pick = $('[data-band-design]', form), designs = byHall['watch-bands'].map(function (h) { return plain(products[h].t); });
+    if (design && designs.indexOf(design) < 0) designs.unshift(design);
+    pick.insertAdjacentHTML('beforeend', designs.map(function (d) { return '<option' + (d === design ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join(''));
+    /* no bands in the Watch Bands hall yet: the field stays hidden and sends nothing */
+    pick.closest('.field').hidden = pick.disabled = !designs.length;
     $('[data-band-source]', form).value = piece ? handle : '';
     $('[data-help-design]', helpForm).value = design;
     $('[data-help-source]', helpForm).value = piece ? handle : '';
