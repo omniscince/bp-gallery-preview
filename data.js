@@ -56,9 +56,9 @@ window.BP = {
    ]
   },
   "purple-iridescent-handmade-jewelry-set-miyuki-beaded-bracelet-earrings": {
-   "t": "Violet Prism Set | Miyuki Beaded Bracelet & Earrings",
-   "type": "Set",
-   "price": 128,
+   "t": "Purple Night Bracelet — The Purple Night Collection",
+   "type": "Bracelet",
+   "price": 98,
    "varies": false,
    "opts": [
     {
@@ -68,11 +68,20 @@ window.BP = {
       "Medium",
       "Large"
      ]
+    },
+    {
+     "n": "Clasp finish",
+     "v": [
+      "Gold",
+      "Silver"
+     ]
     }
    ],
-   "desc": "A wide statement bracelet and matching earrings, united by violet iridescent reflections that shift between deep purple, sapphire blue, and golden highlights.\nTechnique: Peyote stitch\nMaterials: Japanese Miyuki Hexagon Cut Glass Beads\nBracelet width: approximately 2.5 cm\nProduction time: 21–35 days",
+   "desc": "Purple Night Bracelet\nInspired by nightlife, celebrations, and the mesmerizing play of light, the Purple Night Bracelet captures the magic of unforgettable evenings.\nHandcrafted using the peyote stitch technique with Japanese Miyuki glass beads in Purple Iris, this statement bracelet reveals captivating violet, blue, and metallic reflections with every movement.\nA bold yet elegant accessory designed to shine after dark.\nMaterials & Craftsmanship\n- Japanese Miyuki glass beads\n- Peyote stitch technique\n- Stainless steel magnetic clasp\n- Gold or silver tone clasp options\n- Color: Purple Iris\nDimensions & Fit\nWidth: 2.5 cm (0.98 in)\nWrist sizes:\n- S — 14.5–15.5 cm (5.71–6.10 in)\n- M — 15.5–17 cm (6.10–6.69 in)\n- L — 17–19.5 cm (6.69–7.68 in)\nProduction & Availability\nLimited quantities are available for immediate purchase. Additional pieces are individually handcrafted to order.\nMade to Order production time: 14–21 business days.\nShipping time is not included in the production time.\nDesigned and handcrafted in Canada by Beads Poetry.\nPart of The Purple Night Collection.\nMade to shine after dark.",
    "imgs": [
-    "img/p/purple-iridescent-handmade-jewelry-set-miyuki-be-0.webp"
+    "img/p/purple-iridescent-handmade-jewelry-set-miyuki-be-0.webp",
+    "img/p/purple-iridescent-handmade-jewelry-set-miyuki-be-1.webp",
+    "img/p/purple-iridescent-handmade-jewelry-set-miyuki-be-2.webp"
    ]
   },
   "coral-asp-transformer-necklace-bracelet": {
