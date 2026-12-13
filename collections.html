@@ -6,6 +6,26 @@
 <title>Collections — Curated Expressions of Wearable Art | Beads Poetry Boutique</title>
 <meta name="description" content="Authorial collections of handmade beaded jewelry by Beads Poetry.">
 <meta name="robots" content="noindex, nofollow">
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.has('preview')) sessionStorage.setItem('bp-preview', '1');
+  if (sessionStorage.getItem('bp-preview')) return;
+  q.delete('preview');
+  var page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '');
+  var info = { about: '/pages/about-the-artist', faq: '/pages/faq', contact: '/pages/contact', care: '/pages/jewelry-care',
+    shipping: '/policies/shipping-policy', returns: '/policies/refund-policy', privacy: '/policies/privacy-policy',
+    terms: '/policies/terms-of-service' };
+  var pages = { gallery: '/pages/gallery', hall: '/pages/hall', collections: '/pages/collections',
+    custom: '/pages/custom-orders', measure: '/pages/measurement-guide' };
+  var rest = q.toString() ? '?' + q.toString() : '';
+  var path = '/';
+  if (page === 'exhibit' && q.get('p')) path = '/products/' + encodeURIComponent(q.get('p'));
+  else if (page === 'info') path = info[q.get('p')] || '/';
+  else if (pages[page]) path = pages[page] + rest + location.hash;
+  location.replace('https://beadspoetry.com' + path);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@400;500&amp;display=swap">
